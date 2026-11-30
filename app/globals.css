@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+@theme {
+  /* Ngjyrat e markës */
+  --color-brand: #2e96d2;
+  --color-brand-600: #2384bd;
+  --color-brand-700: #1c74a8;
+  --color-brand-800: #155a84;
+  --color-sky: #87ceeb;
+  --color-sky-100: #e4f4fb;
+  --color-sky-50: #f2f9fd;
+  --color-navy: #0a2238;
+  --color-navy-800: #0f3656;
+  --color-navy-900: #061626;
+  --color-ink: #0b1b2b;
+  --color-mute: #5a6b7d;
+  --color-line: #dbe7f0;
+  --color-paper: #f6f9fc;
+
+  --font-display: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --animate-aurora: aurora 18s ease-in-out infinite alternate;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-ping-slow: ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+
+  @keyframes aurora {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    50% { transform: translate3d(6%, -4%, 0) rotate(12deg) scale(1.08); }
+    100% { transform: translate3d(-4%, 6%, 0) rotate(-8deg) scale(1); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-paper text-ink font-sans antialiased; overflow-x: clip; text-rendering: optimizeLegibility; }
+  section[id] { scroll-margin-top: 84px; }
+  ::selection { background: var(--color-sky); color: var(--color-navy); }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 3px; }
+}
+
+@utility container-x {
+  width: min(1240px, 100% - 2.5rem);
+  margin-inline: auto;
+}
+
+/* Tekstura e lehtë "grain" mbi sfondet e errëta */
+@utility grain {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.07;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* Rrjetë e hollë si në letër milimetrike */
+@utility grid-lines {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+@utility text-gradient {
+  background: linear-gradient(100deg, #ffffff 10%, var(--color-sky) 55%, var(--color-brand) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
