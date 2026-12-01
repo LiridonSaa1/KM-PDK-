@@ -91,7 +91,7 @@ export const about = {
     { y: "2016", k: "Shërbimi publik", t: "Zyrtare në ATK dhe deputete e Kuvendit Rinor", s: "Punë në zbatimin e Ligjit për faljen e borxheve, dhe deputete e Kuvendit Rinor të Kosovës." },
     { y: "2018", k: "MASHT", t: "Asistente e Zëvendësministrit, MASHT", s: "Njëkohësisht anëtare e Këshillit Komunal për Siguri në Bashkësi në Kaçanik." },
     { y: "2025", k: "Kuvendi", t: "Deputete e Kuvendit të Republikës së Kosovës", s: "Në Legjislaturën IX, me Partinë Demokratike të Kosovës." },
-    { y: "Sot", k: "Tani", t: "Deputete, analiste e buxhetit dhe doktorante", s: "Anëtare e Këshillit Drejtues të PDK-së, Analiste e Lartë e Buxhetit në Ministrinë e Mbrojtjes dhe doktorante në Ekonomi në Universitetin e Osijekut." },
+    { y: "Sot", k: "Tani", t: "Analiste e buxhetit dhe doktorante", s: "Anëtare e Këshillit Drejtues të PDK-së, Analiste e Lartë e Buxhetit në Ministrinë e Mbrojtjes dhe doktorante në Ekonomi në Universitetin e Osijekut." },
   ],
   text: [
     "E lindur më 15 gusht 1990 në Doganaj të Kaçanikut, vajzë e veteranit të UÇK-së (Brigada 162 \"Agim Bajrami\").",
