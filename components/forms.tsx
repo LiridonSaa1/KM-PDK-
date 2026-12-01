@@ -6,6 +6,7 @@ import { CheckCircle2, Loader2, Lock } from "lucide-react";
 export function useSubmit(type: "problem" | "volunteer" | "contact") {
   const [state, setState] = useState<"idle" | "sending" | "ok" | "error">("idle");
   const [error, setError] = useState("");
+  const [ref, setRef] = useState("");
   async function submit(e: FormEvent<HTMLFormElement>, extra?: (fd: FormData) => void) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -17,12 +18,13 @@ export function useSubmit(type: "problem" | "volunteer" | "contact") {
       const r = await fetch(`/api/forms/${type}`, { method: "POST", body: fd });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || "Ndodhi një gabim.");
+      setRef(typeof j.ref === "string" ? j.ref : "");
       setState("ok"); form.reset(); return true;
     } catch (err) {
       setState("error"); setError(err instanceof Error ? err.message : "Ndodhi një gabim."); return false;
     }
   }
-  return { state, error, submit, reset: () => setState("idle") };
+  return { state, error, ref, submit, reset: () => setState("idle") };
 }
 
 export const inputCls = "w-full rounded-xl border border-line bg-white px-4 py-3.5 text-[0.97rem] text-ink outline-none transition placeholder:text-ink/35 focus:border-brand focus:ring-4 focus:ring-brand/15";
@@ -62,9 +64,9 @@ export function Status({ state, error, ok }: { state: string; error: string; ok:
   );
 }
 
-export function SubmitButton({ sending, children, tone = "brand" }: { sending: boolean; children: ReactNode; tone?: "brand" | "sky" }) {
+export function SubmitButton({ sending, children, tone = "brand" }: { sending: boolean; children: ReactNode; tone?: "brand" | "sky" | "deep" }) {
   return (
-    <button type="submit" disabled={sending} className={`inline-flex items-center gap-2 rounded-full px-7 py-4 font-display text-[0.76rem] font-bold uppercase tracking-[0.14em] shadow-lg transition hover:-translate-y-0.5 disabled:opacity-60 ${tone === "brand" ? "bg-brand text-white shadow-brand/30 hover:bg-brand-600" : "bg-sky text-navy shadow-sky/30 hover:bg-white"}`}>
+    <button type="submit" disabled={sending} className={`inline-flex items-center gap-2 rounded-full px-7 py-4 font-display text-[0.76rem] font-bold uppercase tracking-[0.14em] shadow-lg transition hover:-translate-y-0.5 disabled:opacity-60 ${tone === "brand" ? "bg-brand text-white shadow-brand/30 hover:bg-brand-600" : tone === "deep" ? "bg-brand-800 text-white shadow-brand-800/30 hover:brightness-110" : "bg-sky text-navy shadow-sky/30 hover:bg-white"}`}>
       {sending && <Loader2 className="h-4 w-4 animate-spin" />}{children}
     </button>
   );

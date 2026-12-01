@@ -18,16 +18,16 @@ async function voterId() {
 }
 
 export async function GET() {
-  return NextResponse.json(pollResult(await voterId()), { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json(await pollResult(await voterId()), { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(req: Request) {
   const id = await voterId();
   const ip = clientIp(req.headers);
-  if (rateLimited(ip + "poll", 10, 60e3)) return NextResponse.json({ ...pollResult(id), error: "Shumë kërkesa." }, { status: 429 });
+  if (rateLimited(ip + "poll", 10, 60e3)) return NextResponse.json({ ...(await pollResult(id)), error: "Shumë kërkesa." }, { status: 429 });
   const body = (await req.json().catch(() => ({}))) as { option?: unknown };
   const opt = Number(body.option);
   if (!Number.isInteger(opt) || opt < 0 || opt >= poll.options.length) return NextResponse.json({ error: "Opsion i pavlefshëm." }, { status: 400 });
-  const r = castVote(id, ip, opt);
-  return NextResponse.json({ ...pollResult(id), ...(r.error ? { error: r.error } : {}) }, { status: r.ok ? 200 : 429 });
+  const r = await castVote(id, ip, opt);
+  return NextResponse.json({ ...(await pollResult(id)), ...(r.error ? { error: r.error } : {}) }, { status: r.ok ? 200 : 429 });
 }

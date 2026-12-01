@@ -18,16 +18,17 @@ export function Reveal({ children, delay = 0, y = 28, className, as = "div" }: {
   );
 }
 
-export function SectionHead({ n, eyebrow, title, accent, lead, dark, center }: { n: string; eyebrow: string; title: string; accent?: string; lead?: string; dark?: boolean; center?: boolean }) {
+/** skyAccent: theksi i titullit me #87CEEB dhe etiketa me #155a84 (vetëm ku kërkohet) */
+export function SectionHead({ n, eyebrow, title, accent, lead, dark, center, skyAccent }: { n: string; eyebrow: string; title: string; accent?: string; lead?: string; dark?: boolean; center?: boolean; skyAccent?: boolean }) {
   return (
     <Reveal className={`mb-12 md:mb-16 ${center ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}`}>
-      <div className={`mb-5 flex items-center gap-3 font-display text-[0.72rem] font-bold uppercase tracking-[0.22em] ${center ? "justify-center" : ""} ${dark ? "text-sky" : "text-brand-700"}`}>
+      <div className={`mb-5 flex items-center gap-3 font-display text-[0.72rem] font-bold uppercase tracking-[0.22em] ${center ? "justify-center" : ""} ${dark ? "text-sky" : skyAccent ? "text-brand-800" : "text-brand-700"}`}>
         <span className={`tabular-nums ${dark ? "text-white/40" : "text-ink/30"}`}>{n}</span>
-        <span className={`h-px w-8 ${dark ? "bg-sky/60" : "bg-brand/60"}`} />
+        <span className={`h-px w-8 ${dark || skyAccent ? "bg-sky/60" : "bg-brand/60"}`} />
         {eyebrow}
       </div>
       <h2 className={`font-display text-[clamp(2rem,4.6vw,3.4rem)] font-extrabold leading-[1.05] tracking-tight ${dark ? "text-white" : "text-ink"}`}>
-        {title} {accent && <span className={dark ? "text-sky" : "text-brand"}>{accent}</span>}
+        {title} {accent && <span className={dark || skyAccent ? "text-sky" : "text-brand"}>{accent}</span>}
       </h2>
       {lead && <p className={`mt-5 text-lg leading-relaxed ${dark ? "text-white/65" : "text-mute"} ${center ? "mx-auto max-w-2xl" : "max-w-2xl"}`}>{lead}</p>}
     </Reveal>

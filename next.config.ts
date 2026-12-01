@@ -1,8 +1,14 @@
 import type { NextConfig } from "next";
 
+// Fotot e galerisë/lajmeve vijnë nga bucket-i publik "media" i Supabase
+const supabaseHost = process.env.SUPABASE_URL ? new URL(process.env.SUPABASE_URL).hostname : null;
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  images: { formats: ["image/avif", "image/webp"] },
+  images: {
+    formats: ["image/avif", "image/webp"],
+    remotePatterns: supabaseHost ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/media/**" }] : [],
+  },
   async headers() {
     return [{
       source: "/(.*)",

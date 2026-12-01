@@ -2,8 +2,9 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Check, Clock, MapPin, X } from "lucide-react";
-import { contact, events, gallery, news, poll, sections } from "@/content/site";
+import { ArrowUpRight, Camera, Check, Clock, MapPin, Maximize2, X } from "lucide-react";
+import { events, gallery, news, poll, sections } from "@/content/site";
+import { useContact } from "./ContactContext";
 import { PhotoSlot, Reveal, Sample, SectionHead } from "./ui";
 
 const MONTHS = ["JAN", "SHK", "MAR", "PRI", "MAJ", "QER", "KOR", "GUS", "SHT", "TET", "NËN", "DHJ"];
@@ -18,7 +19,7 @@ function Events() {
   }, []);
   return (
     <div>
-      <SectionHead n="07" eyebrow="Kalendari" title="Ku jam" accent="këtë javë." lead="Takime në fshatra dhe ditë të hapura në zyrë. Ejani pa termin." />
+      <SectionHead n="06" eyebrow="Kalendari" title="Ku jam" accent="këtë javë." lead="Takime në komunat e fshatrat anembanë Kosovës dhe ditë të hapura në zyrë. Ejani pa termin." />
       <div className="-mt-4 space-y-3">
         {list.length === 0 && <p className="text-mute">Takimet e radhës do të publikohen së shpejti.</p>}
         {list.map((e, i) => {
@@ -87,38 +88,86 @@ export function EventsPoll() {
   if (!sections.events && !sections.poll) return null;
   return (
     <section id="takimet" className="bg-white py-24 md:py-32">
-      <div className={`container-x grid items-start gap-10 ${sections.events && sections.poll ? "lg:grid-cols-[1.1fr_0.9fr] lg:gap-14" : ""}`}>
+      <div className={`container-x grid grid-cols-1 items-start gap-10 ${sections.events && sections.poll ? "lg:grid-cols-[1.1fr_0.9fr] lg:gap-14" : ""}`}>
         {sections.events && <Events />}
-        {sections.poll && <div className={sections.events ? "lg:pt-16" : ""}><Poll /></div>}
+        {sections.poll && <div className={sections.events ? "lg:pt-16" : "mx-auto w-full max-w-2xl"}><Poll /></div>}
       </div>
     </section>
   );
 }
 
 /* ---------------- Galeria ---------------- */
-export function Gallery() {
+type GalleryItem = { src: string; cap: string };
+export function Gallery({ items = gallery }: { items?: GalleryItem[] }) {
+  const contact = useContact();
   const [open, setOpen] = useState<number | null>(null);
-  const spans = ["md:col-span-2 md:row-span-2", "", "", "md:row-span-2", "", ""];
+  /* Çdo 6 foto mbushin rrjetën plotësisht, pa vende bosh:
+     kompjuter (4 kolona): 2×2, 1, 1, 2 gjerë, 2 gjerë, 2 gjerë
+     telefon (2 kolona):   gjerë, 1, 1, gjerë, 1, 1 */
+  const spans = [
+    "col-span-2 md:row-span-2",
+    "",
+    "",
+    "col-span-2",
+    "md:col-span-2",
+    "md:col-span-2",
+  ];
+  const fb = contact.facebook ? (
+    <a href={contact.facebook} target="_blank" rel="noopener" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-brand px-6 py-3 font-display text-[0.72rem] font-bold uppercase tracking-[0.12em] text-brand-700 transition hover:bg-brand hover:text-white">
+      Më shumë në Facebook <ArrowUpRight className="h-4 w-4" />
+    </a>
+  ) : null;
   return (
-    <section id="terreni" className="bg-paper py-24 md:py-32">
+    <section id="terreni" className="bg-white py-24 md:py-32">
       <div className="container-x">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <SectionHead n="08" eyebrow="Në terren" title="Me njerëzit," accent="çdo ditë." />
-          {contact.facebook && <a href={contact.facebook} target="_blank" rel="noopener" className="mb-12 inline-flex items-center gap-2 rounded-full border-2 border-brand px-6 py-3 font-display text-[0.72rem] font-bold uppercase tracking-[0.12em] text-brand-700 transition hover:bg-brand hover:text-white md:mb-16">Më shumë në Facebook <ArrowUpRight className="h-4 w-4" /></a>}
+          <SectionHead n="06" eyebrow="Në terren" title="Me njerëzit," accent="çdo ditë." lead="Takime, vizita dhe ditë të hapura, nga fshatrat e Kaçanikut deri në Kuvend." />
+          {fb && <div className="mb-16 hidden md:block">{fb}</div>}
         </div>
-        <Reveal className="grid auto-rows-[170px] grid-cols-2 gap-3 md:auto-rows-[210px] md:grid-cols-4 md:gap-4">
-          {gallery.map((g, i) => (
-            <button key={i} onClick={() => g.src && setOpen(i)} className={`group relative overflow-hidden rounded-2xl ${spans[i % spans.length]} ${g.src ? "cursor-zoom-in" : "cursor-default"}`}>
-              {g.src ? <Image src={g.src} alt={g.cap} fill sizes="(max-width:768px) 50vw, 25vw" className="object-cover transition duration-700 group-hover:scale-105" /> : <PhotoSlot label="Foto" />}
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/85 to-transparent p-4 pt-10 text-left text-sm font-semibold text-white">{g.cap}</span>
-            </button>
-          ))}
+        <Reveal className="grid grid-flow-dense auto-rows-[160px] grid-cols-2 gap-2.5 md:auto-rows-[200px] md:grid-cols-4 md:gap-4">
+          {items.map((g, i) => {
+            const n = String(i + 1).padStart(2, "0");
+            const big = i % spans.length === 0;
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() => g.src && setOpen(i)}
+                aria-label={g.src ? `Hap foton: ${g.cap}` : undefined}
+                className={`group relative overflow-hidden rounded-[18px] md:rounded-[20px] ${spans[i % spans.length]} ${g.src ? "cursor-zoom-in bg-navy" : "cursor-default border border-[#d3e6f2] bg-[#e8f4fa]"}`}
+              >
+                {g.src ? (
+                  <>
+                    <Image src={g.src} alt={g.cap} fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover transition duration-700 group-hover:scale-105" />
+                    <span aria-hidden className="absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-navy/85 to-transparent" />
+                    <span aria-hidden className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-navy opacity-90 transition group-hover:opacity-100"><Maximize2 className="h-4 w-4" /></span>
+                    <span className="absolute bottom-3.5 left-4 flex items-baseline gap-2 text-left text-white md:bottom-4 md:left-5">
+                      <span className="font-display text-[0.65rem] font-extrabold text-sky">{n}</span>
+                      <span className="font-display text-base font-bold md:text-lg">{g.cap}</span>
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span aria-hidden className={`absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-brand-700 ${big ? "h-12 w-12 md:h-14 md:w-14" : "h-10 w-10 md:h-11 md:w-11"}`}>
+                      <Camera className={big ? "h-[22px] w-[22px] md:h-6 md:w-6" : "h-[18px] w-[18px] md:h-5 md:w-5"} strokeWidth={1.8} />
+                    </span>
+                    <span className="absolute bottom-2.5 left-2.5 right-2.5 flex md:bottom-3.5 md:left-3.5 md:right-auto">
+                      <span className="inline-flex items-center gap-1.5 rounded-2xl bg-white px-2.5 py-1.5 text-left text-[0.8rem] font-semibold leading-tight text-navy shadow-[0_8px_20px_-12px_rgba(10,34,56,0.4)] md:gap-2 md:rounded-full md:px-3 md:text-[0.84rem]">
+                        <span className="font-display text-[0.62rem] font-extrabold text-brand">{n}</span>{g.cap}
+                      </span>
+                    </span>
+                  </>
+                )}
+              </button>
+            );
+          })}
         </Reveal>
+        {fb && <div className="mt-6 flex flex-col md:hidden">{fb}</div>}
       </div>
       <AnimatePresence>
-        {open !== null && gallery[open]?.src && (
+        {open !== null && items[open]?.src && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(null)} className="fixed inset-0 z-[100] grid place-items-center bg-navy-900/95 p-6" role="dialog">
-            <div className="relative h-[80vh] w-full max-w-5xl"><Image src={gallery[open].src} alt={gallery[open].cap} fill className="object-contain" sizes="100vw" /></div>
+            <div className="relative h-[80vh] w-full max-w-5xl"><Image src={items[open].src} alt={items[open].cap} fill className="object-contain" sizes="100vw" /></div>
             <button aria-label="Mbyll" className="absolute right-5 top-5 grid h-12 w-12 place-items-center rounded-full bg-white text-navy"><X /></button>
           </motion.div>
         )}
@@ -128,16 +177,19 @@ export function Gallery() {
 }
 
 /* ---------------- Lajmet ---------------- */
-export function News() {
-  const [first, ...rest] = news;
+type NewsItem = { cat: string; t: string; d: string; date: string; img: string; link: string; sample?: boolean };
+export function News({ items = news }: { items?: NewsItem[] }) {
+  const [first, ...rest] = items;
   return (
     <section id="lajmet" className="bg-white py-24 md:py-32">
       <div className="container-x">
-        <SectionHead n="09" eyebrow="Lajmet" title="Lajme dhe" accent="aktivitete." />
-        <div className="grid gap-5 lg:grid-cols-2">
+        <SectionHead n="08" eyebrow="Lajmet" title="Lajme dhe" accent="aktivitete." />
+        {/* Telefon: lajmi kryesor si kartë e madhe + listë kompakte me foto të vogël.
+            sm e lart: kartat si më parë. */}
+        <div className="grid sm:gap-5 lg:grid-cols-2">
           {first && (
-            <Reveal className="lg:row-span-2">
-              <a href={first.link} className="group relative flex h-full min-h-[420px] flex-col justify-end overflow-hidden rounded-[2rem] p-8 text-white">
+            <Reveal className="mb-6 sm:mb-0 lg:row-span-2">
+              <a href={first.link} className="group relative flex h-full min-h-[420px] flex-col justify-end overflow-hidden rounded-[1.75rem] p-6 text-white sm:rounded-[2rem] sm:p-8">
                 <Sample on={first.sample} />
                 {first.img ? <Image src={first.img} alt={first.t} fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover transition duration-700 group-hover:scale-105" /> : <PhotoSlot dark label="Foto e lajmit" className="items-start" />}
                 <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/40 to-transparent" />
@@ -152,16 +204,16 @@ export function News() {
           )}
           {rest.map((n, i) => (
             <Reveal key={n.t} delay={0.08 * (i + 1)}>
-              <a href={n.link} className="group relative grid h-full overflow-hidden rounded-[2rem] border border-line bg-paper transition hover:border-transparent hover:shadow-[0_30px_60px_-30px_rgba(10,34,56,0.35)] sm:grid-cols-[200px_1fr]">
+              <a href={n.link} className={`group relative flex h-full gap-4 border-t border-line py-4 transition sm:grid sm:grid-cols-[200px_1fr] sm:gap-0 sm:overflow-hidden sm:rounded-[2rem] sm:border sm:bg-paper sm:py-0 sm:hover:border-transparent sm:hover:shadow-[0_30px_60px_-30px_rgba(10,34,56,0.35)] ${i === rest.length - 1 ? "border-b" : ""}`}>
                 <Sample on={n.sample} />
-                <div className="relative aspect-[16/10] overflow-hidden sm:aspect-auto">
-                  {n.img ? <Image src={n.img} alt={n.t} fill sizes="200px" className="object-cover transition duration-700 group-hover:scale-105" /> : <PhotoSlot label="Foto" />}
+                <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-[18px] sm:h-auto sm:w-auto sm:rounded-none">
+                  {n.img ? <Image src={n.img} alt={n.t} fill sizes="(max-width:640px) 96px, 200px" className="object-cover transition duration-700 group-hover:scale-105" /> : <PhotoSlot label="Foto" className="p-2 sm:p-4" />}
                 </div>
-                <div className="flex flex-col p-6">
-                  <span className="font-display text-[0.64rem] font-extrabold uppercase tracking-[0.16em] text-brand-700">{n.cat} · <span className="text-mute">{n.date}</span></span>
-                  <h3 className="mt-2 font-display text-lg font-bold leading-snug">{n.t}</h3>
-                  <p className="mt-2 text-sm text-mute">{n.d}</p>
-                  <span className="mt-auto inline-flex items-center gap-1.5 pt-4 font-display text-[0.7rem] font-bold uppercase tracking-[0.14em] text-brand-700">Lexo më shumë <ArrowUpRight className="h-4 w-4" /></span>
+                <div className="flex min-w-0 flex-col sm:p-6">
+                  <span className={`block font-display text-[0.64rem] font-extrabold uppercase tracking-[0.16em] text-brand-700 ${n.sample ? "pr-28" : ""}`}>{n.cat} · <span className="text-mute">{n.date}</span></span>
+                  <h3 className="mt-1.5 font-display text-base font-bold leading-snug sm:mt-2 sm:text-lg">{n.t}</h3>
+                  <p className="mt-1.5 line-clamp-2 text-[0.84rem] leading-relaxed text-mute sm:mt-2 sm:line-clamp-none sm:text-sm sm:leading-normal">{n.d}</p>
+                  <span className="mt-auto hidden items-center gap-1.5 pt-4 font-display text-[0.7rem] font-bold uppercase tracking-[0.14em] text-brand-700 sm:inline-flex">Lexo më shumë <ArrowUpRight className="h-4 w-4" /></span>
                 </div>
               </a>
             </Reveal>

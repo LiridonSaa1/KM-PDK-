@@ -1,14 +1,21 @@
 import { sections } from "@/content/site";
+import { readContent } from "@/lib/content-store";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
-import { About, Engagement, Profile, Values } from "@/components/Story";
+import { Engagement, Profile } from "@/components/Story";
+import Values from "@/components/Values";
+import About from "@/components/About";
 import Program from "@/components/Program";
 import Achievements from "@/components/Achievements";
 import Report from "@/components/Report";
+import AskMe from "@/components/AskMe";
 import { EventsPoll, Gallery, News } from "@/components/Community";
 import { Contact, Floating, Footer, Quote, Volunteer } from "@/components/Connect";
 
-export default function Home() {
+// Galeria, lajmet dhe rastet para/pas ndryshojnë nga paneli admin: faqja lexohet në çdo kërkesë
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
   const s = sections;
   return (
     <>
@@ -21,10 +28,11 @@ export default function Home() {
         {s.engagement && <Engagement />}
         {s.program && <Program />}
         {s.achievements && <Achievements />}
-        {s.report && <Report />}
+        {s.report && <Report cases={(await readContent("cases"))} />}
         <EventsPoll />
-        {s.gallery && <Gallery />}
-        {s.news && <News />}
+        {s.gallery && <Gallery items={(await readContent("gallery"))} />}
+        {s.ask && <AskMe />}
+        {s.news && <News items={(await readContent("news"))} />}
         {s.volunteer && <Volunteer />}
         {s.quote && <Quote />}
         {s.contact && <Contact />}

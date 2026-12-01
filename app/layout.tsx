@@ -1,13 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Montserrat } from "next/font/google";
-import { contact, media, person } from "@/content/site";
+import { media, person } from "@/content/site";
+import { readContent } from "@/lib/content-store";
+import { ContactProvider } from "@/components/ContactContext";
 import "./globals.css";
 
 const montserrat = Montserrat({ subsets: ["latin", "latin-ext"], weight: ["500", "600", "700", "800", "900"], variable: "--font-montserrat", display: "swap" });
 const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-const description = "Kosovare Murseli, deputete e Kuvendit të Republikës së Kosovës nga Kaçaniku (PDK). Programi, arritjet në Kuvend, lajmet dhe kontakti i drejtpërdrejtë me qytetarët.";
+const description = "Kosovare Murseli, deputete e Kuvendit të Republikës së Kosovës (PDK). Programi, lajmet dhe kontakti i drejtpërdrejtë me qytetarët.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -18,7 +20,8 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#0a2238", width: "device-width", initialScale: 1 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const contact = (await readContent("contact"));
   const ld = {
     "@context": "https://schema.org", "@type": "Person", name: `${person.firstName} ${person.lastName}`, jobTitle: person.title,
     affiliation: { "@type": "PoliticalParty", name: person.party }, birthPlace: "Doganaj, Kaçanik",
@@ -27,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="sq" className={`${montserrat.variable} ${inter.variable}`}>
       <body>
-        {children}
+        <ContactProvider value={contact}>{children}</ContactProvider>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       </body>
     </html>

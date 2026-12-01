@@ -1,63 +1,97 @@
 import "server-only";
-import fs from "node:fs";
-import path from "node:path";
 import crypto from "node:crypto";
 import { poll as pollContent } from "@/content/site";
+import { db, supabaseConfigured, UPLOADS_BUCKET } from "@/lib/supabase";
 
-export const DATA_DIR = path.join(process.cwd(), "data");
-export const UPLOAD_DIR = path.join(process.cwd(), "uploads");
-for (const d of [DATA_DIR, UPLOAD_DIR]) fs.mkdirSync(d, { recursive: true });
+/* =====================================================================
+   RUAJTJA E FORMULARËVE NË SUPABASE
+   Tabela "submissions" (shih supabase/schema.sql): raportimet, mesazhet, vullnetarët.
+   Fotot e qytetarëve shkojnë në bucket-in privat "uploads".
+   ===================================================================== */
 
 export const FORMS = {
-  problem: { file: "problemet.jsonl", label: "Problemet nga terreni", fields: ["kategoria", "fshati", "pershkrimi", "emri", "telefoni"], required: ["kategoria", "fshati", "pershkrimi", "telefoni"] },
-  volunteer: { file: "vullnetaret.jsonl", label: "Vullnetarët", fields: ["emri", "telefoni", "fshati", "ndihma"], required: ["emri", "telefoni", "fshati"] },
-  contact: { file: "mesazhet.jsonl", label: "Mesazhet", fields: ["emri", "email", "telefoni", "profesioni", "qyteti", "fshati", "mesazhi"], required: ["emri", "email", "mesazhi"] },
+  problem: { label: "Problemet nga terreni", fields: ["kategoria", "komuna", "fshati", "vendndodhja", "pershkrimi", "emri", "telefoni"], required: ["kategoria", "komuna", "pershkrimi", "telefoni"] },
+  volunteer: { label: "Vullnetarët", fields: ["emri", "telefoni", "komuna", "ndihma"], required: ["emri", "telefoni", "komuna"] },
+  contact: { label: "Mesazhet", fields: ["emri", "email", "telefoni", "profesioni", "komuna", "fshati", "mesazhi", "njoftime"], required: ["emri", "email", "mesazhi"] },
 } as const;
 export type FormType = keyof typeof FORMS;
 export type Entry = Record<string, string> & { id: string; date: string };
+export type ReportStatusValue = "i ri" | "në shqyrtim" | "zgjidhur" | "refuzuar";
 
-export async function appendEntry(type: FormType, entry: Entry) {
-  await fs.promises.appendFile(path.join(DATA_DIR, FORMS[type].file), JSON.stringify(entry) + "\n");
+type Row = { id: string; type: FormType; data: Record<string, string>; photo: string | null; status: ReportStatusValue; note: string; created_at: string; updated_at: string };
+
+/** Ruan një formular; kthen id-në e re. */
+export async function appendEntry(type: FormType, data: Record<string, string>, photo?: string | null): Promise<string> {
+  const { data: row, error } = await db().from("submissions").insert({ type, data, photo: photo ?? null }).select("id").single();
+  if (error) throw new Error(`submissions insert: ${error.message}`);
+  return row.id as string;
 }
 
-export function readEntries(type: FormType): Entry[] {
-  const p = path.join(DATA_DIR, FORMS[type].file);
-  if (!fs.existsSync(p)) return [];
-  return fs.readFileSync(p, "utf8").split("\n").filter(Boolean).flatMap((l) => {
-    try { return [JSON.parse(l) as Entry]; } catch { return []; }
-  });
+/** Të gjitha dërgimet e një lloji, nga më i vjetri te më i riu. Pa Supabase: listë bosh. */
+export async function readEntries(type: FormType): Promise<Entry[]> {
+  if (!supabaseConfigured()) return [];
+  const { data, error } = await db().from("submissions").select("*").eq("type", type).order("created_at", { ascending: true });
+  if (error) throw new Error(`submissions select: ${error.message}`);
+  return (data as Row[]).map((r) => ({
+    ...r.data,
+    id: r.id,
+    date: r.created_at,
+    foto: r.photo ?? "",
+    status: r.status,
+    note: r.note,
+    updated: r.updated_at,
+  }));
+}
+
+export async function setSubmissionStatus(id: string, status: ReportStatusValue, note: string) {
+  const { error } = await db().from("submissions").update({ status, note, updated_at: new Date().toISOString() }).eq("id", id).eq("type", "problem");
+  if (error) throw new Error(`submissions update: ${error.message}`);
+}
+
+/* ---------- Fotot e qytetarëve (private) ---------- */
+const PHOTO_EXT: Record<string, string> = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/heic": ".heic", "image/heif": ".heif" };
+export const PHOTO_TYPES = PHOTO_EXT;
+
+export async function uploadCitizenPhoto(file: File): Promise<string> {
+  const name = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${PHOTO_EXT[file.type] ?? ".img"}`;
+  const { error } = await db().storage.from(UPLOADS_BUCKET).upload(name, Buffer.from(await file.arrayBuffer()), { contentType: file.type, upsert: false });
+  if (error) throw new Error(`uploads: ${error.message}`);
+  return name;
+}
+
+export async function downloadCitizenPhoto(name: string): Promise<{ body: ArrayBuffer; type: string } | null> {
+  const { data, error } = await db().storage.from(UPLOADS_BUCKET).download(name);
+  if (error || !data) return null;
+  return { body: await data.arrayBuffer(), type: data.type || "application/octet-stream" };
 }
 
 /* ---------- Sondazhi ---------- */
-type PollState = { voters: Record<string, number>; ipCount: Record<string, number> };
-const POLL_FILE = path.join(DATA_DIR, "sondazhi.json");
-const g = globalThis as unknown as { __kmPoll?: PollState };
-function state(): PollState {
-  if (!g.__kmPoll) {
-    try { g.__kmPoll = JSON.parse(fs.readFileSync(POLL_FILE, "utf8")); } catch { g.__kmPoll = { voters: {}, ipCount: {} }; }
-  }
-  return g.__kmPoll!;
-}
-function savePoll() {
-  const tmp = POLL_FILE + ".tmp";
-  fs.writeFileSync(tmp, JSON.stringify(state()));
-  fs.renameSync(tmp, POLL_FILE);
-}
-export function pollResult(voter?: string) {
+const ipHash = (ip: string) => crypto.createHash("sha256").update("km:" + ip).digest("hex").slice(0, 16);
+
+export async function pollResult(voter?: string) {
   const n = pollContent.options.length;
   const counts = Array(n).fill(0) as number[];
-  for (const v of Object.values(state().voters)) if (v < n) counts[v]++;
-  const mine = voter !== undefined && state().voters[voter] !== undefined ? state().voters[voter] : null;
+  let mine: number | null = null;
+  if (supabaseConfigured()) {
+    const { data, error } = await db().from("poll_votes").select("voter, option");
+    if (error) throw new Error(`poll select: ${error.message}`);
+    for (const v of data as { voter: string; option: number }[]) {
+      if (v.option < n) counts[v.option]++;
+      if (voter && v.voter === voter) mine = v.option;
+    }
+  }
   return { counts, total: counts.reduce((a, b) => a + b, 0), mine };
 }
-export function castVote(voter: string, ip: string, option: number): { ok: boolean; error?: string } {
-  const s = state();
-  if (s.voters[voter] !== undefined) return { ok: true };
-  const h = crypto.createHash("sha256").update("km:" + ip).digest("hex").slice(0, 16);
-  if ((s.ipCount[h] ?? 0) >= 5) return { ok: false, error: "Nga ky rrjet është votuar tashmë." };
-  s.voters[voter] = option;
-  s.ipCount[h] = (s.ipCount[h] ?? 0) + 1;
-  savePoll();
+
+export async function castVote(voter: string, ip: string, option: number): Promise<{ ok: boolean; error?: string }> {
+  const sb = db();
+  const { data: existing } = await sb.from("poll_votes").select("voter").eq("voter", voter).maybeSingle();
+  if (existing) return { ok: true };
+  const h = ipHash(ip);
+  const { count } = await sb.from("poll_votes").select("voter", { count: "exact", head: true }).eq("ip_hash", h);
+  if ((count ?? 0) >= 5) return { ok: false, error: "Nga ky rrjet është votuar tashmë." };
+  const { error } = await sb.from("poll_votes").insert({ voter, option, ip_hash: h });
+  if (error && error.code !== "23505") throw new Error(`poll insert: ${error.message}`); // 23505 = votoi njëkohësisht
   return { ok: true };
 }
 
