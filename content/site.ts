@@ -159,7 +159,7 @@ export const engagement = [
 ];
 
 export const program = [
-  { icon: "briefcase", t: "Punësimi i të rinjve", p: "Të rinjtë largohen nga Kosova për mungesë vendesh pune.", s: "Praktika të paguara me bizneset në të gjitha komunat, grante për ndërmarrje të reja dhe trajnime profesionale.", steps: ["Hartimi i programit të praktikave", "Fondi për ndërmarrjet e reja", "Qendër trajnimi profesional"], d: "2026 – 2028", sample: true },
+  { icon: "briefcase", t: "Rinija", p: "Të rinjtë largohen nga Kosova për mungesë vendesh pune.", s: "Praktika të paguara me bizneset në të gjitha komunat, grante për ndërmarrje të reja dhe trajnime profesionale.", steps: ["Hartimi i programit të praktikave", "Fondi për ndërmarrjet e reja", "Qendër trajnimi profesional"], d: "2026 – 2028", sample: true },
   { icon: "road", t: "Infrastruktura", p: "Rrugë të pashtruara, ujë i ndërprerë dhe ndriçim i mangët në shumë fshatra të Kosovës.", s: "Fonde kapitale për rrugë, ujësjellës dhe ndriçim publik, me listë prioritetesh publike.", steps: ["Lista publike e prioriteteve", "Lobim për buxhet kapital", "Raportim publik çdo 6 muaj"], d: "2026 – 2027", sample: true },
   { icon: "health", t: "Shëndetësia", p: "Mungesë specialistësh dhe barnash esenciale në QKMF-të anembanë vendit.", s: "Specialistë me orar rotativ në komunat më të vogla dhe furnizim i rregullt me barna.", steps: ["Marrëveshje me QKUK", "Orar rotativ i specialistëve", "Monitorim i barnave esenciale"], d: "2026 – 2027", sample: true },
   { icon: "sprout", t: "Bujqësia", p: "Fermerët kanë vështirësi me tregun dhe ujitjen.", s: "Subvencione për fermerët e vegjël, pika grumbullimi dhe sisteme ujitjeje.", steps: ["Pika grumbullimi rajonale", "Grante për ujitje", "Lidhje me tregjet"], d: "2026 – 2028", sample: true },
