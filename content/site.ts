@@ -95,7 +95,7 @@ export const about = {
   ],
   text: [
     "E lindur më 15 gusht 1990 në Doganaj të Kaçanikut, vajzë e veteranit të UÇK-së (Brigada 162 \"Agim Bajrami\").",
-    "Kam kryer studimet Bachelor dhe Master në Ekonomi në Universitetin e Prishtinës, kam studiuar Drejtësi dhe Shkenca Politike, dhe jam doktorante në Ekonomi në Universitetin e Osijekut, Kroaci.",
+    "Në vitin 2011 përfundova studimet Bachelor në Ekonomi në Universitetin e Prishtinës, ndërsa në vitin 2014 Masterin e Shkencave në Ekonomi. Krahas ekonomisë, ndoqa studimet në Fakultetin Juridik dhe në Fakultetin Filozofik (Shkenca Politike), dhe jam në përfundim të doktoraturës në Ekonomi në Universitetin e Osijekut, Kroaci.",
   ],
   facts: [
     { k: "Lindja", v: "15.08.1990 · Doganaj, Kaçanik" },
@@ -126,7 +126,7 @@ export const profile = {
   intro: "Ekonomiste me mbi një dekadë në administratën publike, nga tatimet dhe arsimi te buxheti i mbrojtjes.",
   stats: [
     { v: "10+", k: "vite në institucione" },
-    { v: "PhD", k: "në Ekonomi, në vazhdim" },
+    { v: "PhD", k: "në Ekonomi, në përfundim" },
   ],
   work: [
     { y: "Sot", t: "Analiste e Lartë e Buxhetit", s: "Ministria e Mbrojtjes", d: "Buxheti dhe prokurimi i pajisjeve ushtarake. Njëkohësisht deputete në Legjislaturën IX dhe anëtare e Këshillit Drejtues të PDK-së.", now: true },
@@ -136,15 +136,15 @@ export const profile = {
     { y: "2016", t: "Zyrtare", s: "Administrata Tatimore e Kosovës", d: "Punë në zbatimin e Ligjit për faljen e borxheve. Po atë vit, deputete e Kuvendit Rinor të Kosovës." },
   ],
   edu: [
-    { y: "Në vazhdim", t: "Doktoratë në Ekonomi", s: "Universiteti i Osijekut, Kroaci", d: "Studime doktorale në Ekonomi.", now: true },
-    { y: "2014", t: "Master në Ekonomi", s: "Universiteti i Prishtinës", d: "Studime master në Ekonomi." },
-    { y: "2011", t: "Bachelor në Ekonomi", s: "Universiteti i Prishtinës", d: "Studime themelore në Ekonomi." },
-    { y: "UP", t: "Drejtësi dhe Shkenca Politike", s: "Universiteti i Prishtinës", d: "Studime plotësuese që i japin bazë juridike dhe politike punës në Kuvend." },
+    { y: "Në përfundim", t: "Doktoratë në Ekonomi", s: "Universiteti i Osijekut, Kroaci", d: "Aktualisht është në përfundim të studimeve të doktoraturës në Ekonomi në Universitetin e Osijekut në Kroaci.", now: true },
+    { y: "2014", t: "Master i Shkencave në Ekonomi", s: "Universiteti i Prishtinës", d: "Në vitin 2014 përfundoi Masterin e Shkencave në Ekonomi në Universitetin e Prishtinës." },
+    { y: "2011", t: "Bachelor në Ekonomi", s: "Universiteti i Prishtinës", d: "Në vitin 2011 përfundoi studimet Bachelor në Ekonomi në Universitetin e Prishtinës." },
+    { y: "UP", t: "Drejtësi dhe Shkenca Politike", s: "Fakulteti Juridik dhe Fakulteti Filozofik, UP", d: "Krahas ekonomisë, ajo ndoqi edhe studimet në Fakultetin Juridik dhe në Fakultetin Filozofik, Departamenti i Shkencave Politike, në Universitetin e Prishtinës." },
   ],
 };
 
 export const extras = [
-  { icon: "shield", t: "Angazhimi në sigurinë publike", s: "Vullnetare me OSBE-në dhe Policinë e Kosovës. Ka kryesuar këshilla të sigurisë, është trajnere e licencuar dhe ka realizuar projekte me OSBE-në dhe Ambasadën Norvegjeze." },
+  { icon: "shield", t: "Angazhimi në sigurinë publike", s: "Përvoja e saj shtrihet edhe në fushën e sigurisë publike, ku ka bashkëpunuar me OSBE-në, Policinë e Kosovës dhe Ambasadën e Norvegjisë. Ka qenë e angazhuar në projekte dhe iniciativa për forcimin e sigurisë dhe të institucioneve të Republikës së Kosovës." },
   { icon: "landmark", t: "Praktika", s: "Oda e Avokatëve (1 vit), Gjykata Themelore në Prishtinë, MTI, PTK, si dhe seminare e trajnime të shumta." },
 ] as const;
 
@@ -158,13 +158,15 @@ export const engagement = [
   { y: "Sot", t: "Këshilli Drejtues i PDK-së", s: "Anëtare e Këshillit Drejtues të Partisë Demokratike të Kosovës." },
 ];
 
+/** "Programi im": 7 fushat strategjike. tags = çka përfshin fusha (dalin si etiketa); short = emri në panelin e mbyllur në kompjuter. */
 export const program = [
-  { icon: "briefcase", t: "Rinija", p: "Të rinjtë largohen nga Kosova për mungesë vendesh pune.", s: "Praktika të paguara me bizneset në të gjitha komunat, grante për ndërmarrje të reja dhe trajnime profesionale.", steps: ["Hartimi i programit të praktikave", "Fondi për ndërmarrjet e reja", "Qendër trajnimi profesional"], d: "2026 – 2028", sample: true },
-  { icon: "road", t: "Infrastruktura", p: "Rrugë të pashtruara, ujë i ndërprerë dhe ndriçim i mangët në shumë fshatra të Kosovës.", s: "Fonde kapitale për rrugë, ujësjellës dhe ndriçim publik, me listë prioritetesh publike.", steps: ["Lista publike e prioriteteve", "Lobim për buxhet kapital", "Raportim publik çdo 6 muaj"], d: "2026 – 2027", sample: true },
-  { icon: "health", t: "Shëndetësia", p: "Mungesë specialistësh dhe barnash esenciale në QKMF-të anembanë vendit.", s: "Specialistë me orar rotativ në komunat më të vogla dhe furnizim i rregullt me barna.", steps: ["Marrëveshje me QKUK", "Orar rotativ i specialistëve", "Monitorim i barnave esenciale"], d: "2026 – 2027", sample: true },
-  { icon: "sprout", t: "Bujqësia", p: "Fermerët kanë vështirësi me tregun dhe ujitjen.", s: "Subvencione për fermerët e vegjël, pika grumbullimi dhe sisteme ujitjeje.", steps: ["Pika grumbullimi rajonale", "Grante për ujitje", "Lidhje me tregjet"], d: "2026 – 2028", sample: true },
-  { icon: "school", t: "Arsimi", p: "Shkolla me kushte të dobëta dhe pa kabinete moderne.", s: "Renovim i shkollave në të gjitha komunat dhe kabinete të shkencës e teknologjisë.", steps: ["Vlerësimi i gjendjes së shkollave", "Renovimi sipas prioritetit", "Kabinete STEM"], d: "2026 – 2028", sample: true },
-  { icon: "globe", t: "Diaspora", p: "Mërgimtarët ndeshen me burokraci dhe kanë pak kanale për të investuar.", s: "Sportel informimi gjatë verës dhe lehtësi konkrete për investimet nga diaspora.", steps: ["Sportel veror informimi", "Udhëzues për investime", "Rrjet i diasporës kosovare"], d: "Çdo verë", sample: true },
+  { icon: "trend", t: "Ekonomia dhe Biznesi", short: "Ekonomia", s: "Investimet, ndërmarrësia dhe zhvillimi ekonomik.", tags: ["Investimet", "Ndërmarrësia", "Zhvillimi ekonomik"] },
+  { icon: "school", t: "Arsimi, Shkenca, Rinia dhe Inovacioni", short: "Arsimi", s: "Shkollat, universitetet, studentët dhe teknologjia.", tags: ["Shkollat", "Universitetet", "Studentët", "Teknologjia"] },
+  { icon: "health", t: "Shëndetësia dhe Mirëqenia Sociale", short: "Shëndetësia", s: "Shërbimet shëndetësore, familjet dhe kategoritë sociale.", tags: ["Shërbimet shëndetësore", "Familjet", "Kategoritë sociale"] },
+  { icon: "shield", t: "Siguria dhe Mbrojtja", short: "Siguria", s: "FSK-ja, Policia, siguria publike dhe mbrojtja civile.", tags: ["FSK-ja", "Policia", "Siguria publike", "Mbrojtja civile"] },
+  { icon: "road", t: "Infrastruktura, Mjedisi dhe Zhvillimi Rural", short: "Infrastruktura", s: "Rrugët, uji, energjia, bujqësia dhe mjedisi.", tags: ["Rrugët", "Uji", "Energjia", "Bujqësia", "Mjedisi"] },
+  { icon: "scale", t: "Drejtësia, Qeverisja dhe të Drejtat e Qytetarëve", short: "Drejtësia", s: "Drejtësia, transparenca, barazia dhe të drejtat e njeriut.", tags: ["Drejtësia", "Transparenca", "Barazia", "Të drejtat e njeriut"] },
+  { icon: "globe", t: "Diaspora, Kultura dhe Diplomacia", short: "Diaspora", s: "Mërgata, investimet e diasporës, ruajtja e lidhjeve me vendlindjen, kultura dhe diplomacia qytetare.", tags: ["Mërgata", "Investimet e diasporës", "Lidhjet me vendlindjen", "Kultura", "Diplomacia qytetare"] },
 ] as const;
 
 export const achievementStats = [
@@ -192,8 +194,14 @@ export const municipalities = [
 ];
 
 export const reportCategories = [
-  { v: "Infrastrukturë", icon: "road", s: "Rrugë, ujë, ndriçim" },
-  { v: "Shkolla", icon: "school", s: "" }, { v: "Shëndetësi", icon: "health", s: "" }, { v: "Tjetër", icon: "plus", s: "" },
+  { v: "Ekonomi", icon: "trend", s: "Papunësia, bizneset, pagat dhe investimet" },
+  { v: "Arsim", icon: "school", s: "Shkollat, universitetet, bursat dhe kushtet për nxënësit" },
+  { v: "Shëndetësi", icon: "health", s: "Spitalet, pritjet, barnat dhe shërbimet mjekësore" },
+  { v: "Siguri", icon: "shield", s: "Policia, FSK, siguria publike, zjarrfikësit dhe emergjencat" },
+  { v: "Infrastrukturë", icon: "road", s: "Rrugët, uji, kanalizimi, rryma dhe ndriçimi" },
+  { v: "Sociale dhe të drejtat", icon: "users", s: "Pensionet, ndihmat sociale, të drejtat e grave dhe personat me aftësi të kufizuara" },
+  { v: "Diaspora", icon: "globe", s: "Dokumentet, pronat, investimet, shërbimet konsullore dhe çështjet e mërgimtarëve" },
+  { v: "Tjetër", icon: "plus", s: "" },
 ] as const;
 
 /** "Si funksionon" te seksioni i raportimit. replyTime p.sh. "3 ditë pune"; bosh = nuk shfaqet afati. */

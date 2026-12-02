@@ -1,4 +1,4 @@
-import { about, career, extras, person } from "@/content/site";
+import { about, career, extras, person, program } from "@/content/site";
 import type { KnowledgeItem } from "@/content/knowledge";
 
 /* =====================================================================
@@ -87,7 +87,7 @@ function topics(kb: KnowledgeItem[], contact: Contact): Topic[] {
     { keys: ["praktik", "avokat", "gjykat", "intern"], answer: () => ({ text: `Praktika: ${extras[1].s}`, source: OFFICIAL }) },
     {
       keys: ["program", "plan", "prioritet", "cfare do te bej"],
-      answer: () => ({ text: "Programi i saj përfundimtar ende nuk është publikuar në këtë faqe. Kur të publikohet, do ta gjeni te seksioni “Programi im”.", source: "" }),
+      answer: () => ({ text: `Fushat strategjike të saj janë: ${program.map((p) => `${p.t} (${p.s.replace(/\.$/, "")})`).join("; ")}.`, source: OFFICIAL }),
     },
     {
       keys: ["vota", "votat", "rezultat", "sa vota", "kqz"],

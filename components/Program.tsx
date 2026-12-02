@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { CalendarClock, Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { program } from "@/content/site";
 import { ICONS } from "@/lib/icons";
-import { Reveal, Sample, SectionHead } from "./ui";
+import { Reveal, SectionHead } from "./ui";
 
 const pad = (k: number) => String(k + 1).padStart(2, "0");
 
@@ -31,7 +31,7 @@ export default function Program() {
   return (
     <section id="programi" className="bg-white py-24 md:py-32">
       <div className="container-x">
-        <SectionHead skyAccent n="04" eyebrow="Programi im" title="Gjashtë premtime." accent="Gjashtë afate." lead="Zgjidhni një temë: problemi, zgjidhja, hapat dhe afati. Më mbani përgjegjëse për çdo rresht." />
+        <SectionHead skyAccent n="04" eyebrow="Programi im" title="Shtatë fusha" accent="strategjike." lead="Fushat ku përqendrohet puna ime në Kuvend. Zgjidhni një fushë për të parë çka përfshin." />
 
         <Reveal className="flex flex-col gap-2.5 lg:min-h-[520px] lg:flex-row">
           {program.map((p, k) => {
@@ -48,7 +48,6 @@ export default function Program() {
                     aria-labelledby={`tema-${k}-titulli`}
                     className="relative flex h-full flex-col gap-6 rounded-[1.4rem] border border-line bg-paper p-6 text-brand-800 md:p-9"
                   >
-                    <Sample on={"sample" in p && p.sample} />
                     <button
                       type="button"
                       onClick={() => setI(null)}
@@ -66,41 +65,23 @@ export default function Program() {
                       transition={{ duration: 0.35, delay: reduce ? 0 : 0.2 }}
                       className="flex h-full flex-col gap-6"
                     >
-                      <div className="flex flex-wrap items-start justify-between gap-4 pr-20">
-                        <div className="flex items-center gap-4">
-                          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sky text-brand-800"><Icon className="h-6 w-6" /></span>
-                          <div>
-                            <span className="font-display text-[0.8rem] font-bold text-brand-800">Tema {pad(k)} / {total}</span>
-                            <h3 id={`tema-${k}-titulli`} className="font-display text-[clamp(1.5rem,2.6vw,2rem)] font-extrabold leading-tight tracking-tight">{p.t}</h3>
-                          </div>
+                      <div className="flex items-center gap-4 pr-14 lg:pr-0">
+                        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sky text-brand-800"><Icon className="h-6 w-6" /></span>
+                        <div>
+                          <span className="font-display text-[0.8rem] font-bold text-brand-800">Fusha {pad(k)} / {total}</span>
+                          <h3 id={`tema-${k}-titulli`} className="font-display text-[clamp(1.5rem,2.6vw,2rem)] font-extrabold leading-tight tracking-tight">{p.t}</h3>
                         </div>
-                        <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-brand-800 px-4 py-2 font-display text-[0.8rem] font-bold text-white">
-                          <CalendarClock aria-hidden className="h-4 w-4 text-sky" />
-                          {p.d}
-                        </span>
                       </div>
 
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <div className="rounded-2xl bg-[#fdf1e7] p-5">
-                          <small className="text-[0.72rem] font-bold uppercase tracking-[0.14em] text-[#9a4708]">Problemi</small>
-                          <p className="mt-2 leading-relaxed text-ink">{p.p}</p>
-                        </div>
-                        <div className="rounded-2xl bg-sky-100 p-5">
-                          <small className="text-[0.72rem] font-bold uppercase tracking-[0.14em] text-brand-800">Zgjidhja</small>
-                          <p className="mt-2 leading-relaxed text-ink">{p.s}</p>
-                        </div>
-                      </div>
+                      <p className="max-w-2xl text-lg leading-relaxed text-ink md:text-xl">{p.s}</p>
 
                       <div className="mt-auto flex flex-col gap-3">
-                        <small className="text-[0.72rem] font-bold uppercase tracking-[0.14em] text-mute">Hapat</small>
-                        <ol className="grid gap-2.5 sm:grid-cols-3">
-                          {p.steps.map((s, j) => (
-                            <li key={s} className="flex items-start gap-3 rounded-2xl border border-line bg-white p-3.5">
-                              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-sky font-display text-xs font-extrabold text-brand-800">{j + 1}</span>
-                              <span className="text-[0.92rem] font-medium leading-snug">{s}</span>
-                            </li>
+                        <small className="text-[0.72rem] font-bold uppercase tracking-[0.14em] text-mute">Çka përfshin</small>
+                        <ul className="flex flex-wrap gap-2">
+                          {p.tags.map((tag) => (
+                            <li key={tag} className="rounded-full border border-line bg-white px-4 py-2 text-[0.92rem] font-medium text-ink">{tag}</li>
                           ))}
-                        </ol>
+                        </ul>
                       </div>
                     </motion.div>
                   </article>
@@ -114,7 +95,7 @@ export default function Program() {
                   >
                     <span className="font-display text-sm font-extrabold text-sky">{pad(k)}</span>
                     <Icon aria-hidden className="h-5 w-5 text-sky lg:order-last lg:hidden" />
-                    <span className="flex-1 whitespace-nowrap font-display text-[1.05rem] font-bold lg:flex-none lg:rotate-180 lg:[writing-mode:vertical-rl]">{p.t}</span>
+                    <span className="flex-1 py-3 font-display text-[1.05rem] font-bold leading-snug lg:flex-none lg:whitespace-nowrap lg:py-0 lg:rotate-180 lg:[writing-mode:vertical-rl]"><span className="lg:hidden">{p.t}</span><span className="hidden lg:inline">{p.short}</span></span>
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-white/20 transition group-hover:border-white/50">
                       <Plus aria-hidden className="h-3.5 w-3.5" />
                     </span>
