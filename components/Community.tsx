@@ -101,17 +101,62 @@ type GalleryItem = { src: string; cap: string };
 export function Gallery({ items = gallery }: { items?: GalleryItem[] }) {
   const contact = useContact();
   const [open, setOpen] = useState<number | null>(null);
-  /* Çdo 6 foto mbushin rrjetën plotësisht, pa vende bosh:
-     kompjuter (4 kolona): 2×2, 1, 1, 2 gjerë, 2 gjerë, 2 gjerë
-     telefon (2 kolona):   gjerë, 1, 1, gjerë, 1, 1 */
-  const spans = [
-    "col-span-2 md:row-span-2",
-    "",
-    "",
-    "col-span-2",
-    "md:col-span-2",
-    "md:col-span-2",
-  ];
+  const track = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState({ start: true, end: true });
+  const [progress, setProgress] = useState(0);
+  const photos = useMemo(() => items.map((g, i) => ({ ...g, i })).filter((g) => g.src), [items]);
+
+  const measure = useCallback(() => {
+    const el = track.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft >= max - 8 });
+    setProgress(max > 0 ? el.scrollLeft / max : 1);
+  }, []);
+
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    measure();
+    el.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => { el.removeEventListener("scroll", measure); window.removeEventListener("resize", measure); };
+  }, [measure, items]);
+
+  const go = (dir: 1 | -1) => {
+    const el = track.current;
+    const card = el?.firstElementChild as HTMLElement | null;
+    if (!el) return;
+    el.scrollBy({ left: dir * (card ? card.offsetWidth + 16 : el.clientWidth), behavior: "smooth" });
+  };
+
+  /* Shfletimi i fotove të hapura: shigjetat dhe Esc */
+  const step = useCallback((dir: 1 | -1) => {
+    setOpen((cur) => {
+      if (cur === null || !photos.length) return cur;
+      const at = photos.findIndex((p) => p.i === cur);
+      return photos[(at + dir + photos.length) % photos.length].i;
+    });
+  }, [photos]);
+  useEffect(() => {
+    if (open === null) return;
+    const h = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(null);
+      if (e.key === "ArrowRight") step(1);
+      if (e.key === "ArrowLeft") step(-1);
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [open, step]);
+
+  const arrow = "grid h-12 w-12 place-items-center rounded-full border border-line bg-white text-navy transition hover:border-brand hover:text-brand-700 disabled:pointer-events-none disabled:opacity-35";
+  const scrollable = !(edge.start && edge.end);
+  const arrows = scrollable && (
+    <>
+      <button type="button" aria-label="Fotot e mëparshme" onClick={() => go(-1)} disabled={edge.start} className={arrow}><ChevronLeft className="h-5 w-5" /></button>
+      <button type="button" aria-label="Fotot e tjera" onClick={() => go(1)} disabled={edge.end} className={arrow}><ChevronRight className="h-5 w-5" /></button>
+    </>
+  );
   const fb = contact.facebook ? (
     <a href={contact.facebook} target="_blank" rel="noopener" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-brand px-6 py-3 font-display text-[0.72rem] font-bold uppercase tracking-[0.12em] text-brand-700 transition hover:bg-brand hover:text-white">
       Më shumë në Facebook <ArrowUpRight className="h-4 w-4" />
@@ -122,59 +167,62 @@ export function Gallery({ items = gallery }: { items?: GalleryItem[] }) {
       <div className="container-x">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <SectionHead n="07" eyebrow="Në terren" title="Me njerëzit," accent="çdo ditë." lead="Takime, vizita dhe ditë të hapura, nga fshatrat e Kaçanikut deri në Kuvend." />
-          {fb && <div className="mb-16 hidden md:block">{fb}</div>}
+          <div className="mb-16 hidden items-center gap-3 md:flex">{fb}{arrows}</div>
         </div>
-        <Reveal className="grid grid-flow-dense auto-rows-[160px] grid-cols-2 gap-2.5 md:auto-rows-[200px] md:grid-cols-4 md:gap-4">
-          {items.map((g, i) => {
-            const n = String(i + 1).padStart(2, "0");
-            const big = i % spans.length === 0;
-            return (
+
+        <Reveal>
+          <div ref={track} className="-mx-1 -mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-1 pb-2 [scrollbar-width:none] md:-mt-8 [&::-webkit-scrollbar]:hidden">
+            {items.map((g, i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => g.src && setOpen(i)}
-                aria-label={g.src ? `Hap foton: ${g.cap}` : undefined}
-                className={`group relative overflow-hidden rounded-[18px] md:rounded-[20px] ${spans[i % spans.length]} ${g.src ? "cursor-zoom-in bg-navy" : "cursor-default border border-[#d3e6f2] bg-[#e8f4fa]"}`}
+                aria-label={g.src ? `Hap foton: ${g.cap}` : `Vend për foto: ${g.cap}`}
+                className={`group relative aspect-[4/5] w-[78%] shrink-0 snap-start overflow-hidden rounded-[1.5rem] sm:w-[calc((100%-16px)/2)] lg:w-[calc((100%-32px)/3)] xl:w-[calc((100%-48px)/4)] ${g.src ? "cursor-zoom-in bg-navy" : "cursor-default border border-[#d3e6f2] bg-[#e8f4fa]"}`}
               >
                 {g.src ? (
                   <>
-                    <Image src={g.src} alt={g.cap} fill sizes="(max-width:768px) 100vw, 50vw" className="object-cover transition duration-700 group-hover:scale-105" />
-                    <span aria-hidden className="absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-navy/85 to-transparent" />
-                    <span aria-hidden className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-navy opacity-90 transition group-hover:opacity-100"><Maximize2 className="h-4 w-4" /></span>
-                    <span className="absolute bottom-3.5 left-4 flex items-baseline gap-2 text-left text-white md:bottom-4 md:left-5">
-                      <span className="font-display text-[0.65rem] font-extrabold text-sky">{n}</span>
-                      <span className="font-display text-base font-bold md:text-lg">{g.cap}</span>
-                    </span>
+                    <Image src={g.src} alt={g.cap} fill sizes="(max-width:640px) 78vw, (max-width:1024px) 50vw, (max-width:1280px) 33vw, 25vw" className="object-cover transition duration-700 group-hover:scale-105" />
+                    <span aria-hidden className="absolute inset-0 bg-navy/0 transition group-hover:bg-navy/15" />
+                    <span aria-hidden className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-navy opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100"><Maximize2 className="h-4 w-4" /></span>
                   </>
                 ) : (
-                  <>
-                    <span aria-hidden className={`absolute left-1/2 top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-brand-700 ${big ? "h-12 w-12 md:h-14 md:w-14" : "h-10 w-10 md:h-11 md:w-11"}`}>
-                      <Camera className={big ? "h-[22px] w-[22px] md:h-6 md:w-6" : "h-[18px] w-[18px] md:h-5 md:w-5"} strokeWidth={1.8} />
-                    </span>
-                    <span className="absolute bottom-2.5 left-2.5 right-2.5 flex md:bottom-3.5 md:left-3.5 md:right-auto">
-                      <span className="inline-flex items-center gap-1.5 rounded-2xl bg-white px-2.5 py-1.5 text-left text-[0.8rem] font-semibold leading-tight text-navy shadow-[0_8px_20px_-12px_rgba(10,34,56,0.4)] md:gap-2 md:rounded-full md:px-3 md:text-[0.84rem]">
-                        <span className="font-display text-[0.62rem] font-extrabold text-brand">{n}</span>{g.cap}
-                      </span>
-                    </span>
-                  </>
+                  <span aria-hidden className="absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-brand-700">
+                    <Camera className="h-[22px] w-[22px]" strokeWidth={1.8} />
+                  </span>
                 )}
               </button>
-            );
-          })}
+            ))}
+          </div>
         </Reveal>
+
+        {/* Shiriti i progresit; shigjetat poshtë në telefon */}
+        <div className="mt-6 flex items-center gap-4">
+          <div className="h-1 flex-1 overflow-hidden rounded-full bg-line" aria-hidden>
+            <div className="h-full rounded-full bg-brand transition-[width] duration-300" style={{ width: `${Math.max(12, progress * 100)}%` }} />
+          </div>
+          {arrows && <div className="flex shrink-0 gap-2 md:hidden">{arrows}</div>}
+        </div>
         {fb && <div className="mt-6 flex flex-col md:hidden">{fb}</div>}
       </div>
       <AnimatePresence>
         {open !== null && items[open]?.src && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(null)} className="fixed inset-0 z-[100] grid place-items-center bg-navy-900/95 p-6" role="dialog">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(null)} className="fixed inset-0 z-[100] grid place-items-center bg-navy-900/95 p-6" role="dialog" aria-modal="true" aria-label={items[open].cap}>
             <div className="relative h-[80vh] w-full max-w-5xl"><Image src={items[open].src} alt={items[open].cap} fill className="object-contain" sizes="100vw" /></div>
             <button aria-label="Mbyll" className="absolute right-5 top-5 grid h-12 w-12 place-items-center rounded-full bg-white text-navy"><X /></button>
+            {photos.length > 1 && (
+              <>
+                <button type="button" aria-label="Foto e mëparshme" onClick={(e) => { e.stopPropagation(); step(-1); }} className="absolute left-4 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-navy hover:bg-white"><ChevronLeft className="h-5 w-5" /></button>
+                <button type="button" aria-label="Foto tjetër" onClick={(e) => { e.stopPropagation(); step(1); }} className="absolute right-4 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-navy hover:bg-white"><ChevronRight className="h-5 w-5" /></button>
+              </>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
     </section>
   );
 }
+
 
 /* ---------------- Lajmet ---------------- */
 type NewsItem = { cat: string; t: string; d: string; date: string; img: string; link: string; sample?: boolean };
