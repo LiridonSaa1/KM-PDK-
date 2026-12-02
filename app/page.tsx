@@ -23,11 +23,11 @@ export default async function Home() {
       <Header />
       <main>
         <Hero />
-        {s.values && <Values />}
-        {s.about && <About />}
-        {s.profile && <Profile />}
+        {s.values && <Values items={(await readContent("values"))} />}
+        {s.about && <About about={(await readContent("about"))} />}
+        {s.profile && <Profile profile={(await readContent("profile"))} />}
         {s.engagement && <Engagement />}
-        {s.program && <Program />}
+        {s.program && <Program program={(await readContent("program"))} />}
         {s.achievements && <Achievements />}
         {s.report && <Report cases={(await readContent("cases"))} />}
         {s.security && <Security />}

@@ -1,7 +1,10 @@
 "use client";
 import { useEffect, useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { profile } from "@/content/site";
+import { profile as defaultProfile } from "@/content/site";
+
+type Row = { y: string; t: string; s: string; d: string; now?: boolean };
+export type ProfileData = { intro: string; stats: { v: string; k: string }[]; work: Row[]; edu: Row[] };
 
 type Tab = "work" | "edu";
 const TABS: { id: Tab; label: string }[] = [
@@ -11,7 +14,7 @@ const TABS: { id: Tab; label: string }[] = [
 
 /** Pjesa interaktive e "Profilit profesional": skedat dhe rreshtat që hapen.
     Nën lg: statistikat si karta mbi skedat, skedat në tërë gjerësinë, rreshtat si karta. */
-export function ProfileTabs() {
+export function ProfileTabs({ profile = defaultProfile as unknown as ProfileData }: { profile?: ProfileData }) {
   const [tab, setTab] = useState<Tab>("work");
   // Në mobile të gjitha rreshtat nisin të mbyllur; në desktop (lg) hapet i pari
   const [open, setOpen] = useState(-1);

@@ -2,7 +2,9 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Minus, Plus } from "lucide-react";
-import { program } from "@/content/site";
+import { program as defaultProgram } from "@/content/site";
+
+type ProgramItem = { icon: string; t: string; short: string; s: string; tags: readonly string[] };
 import { ICONS } from "@/lib/icons";
 import { Reveal, SectionHead } from "./ui";
 
@@ -11,7 +13,7 @@ const pad = (k: number) => String(k + 1).padStart(2, "0");
 /* ---------------- Programi im: panele që zgjerohen ----------------
    Në kompjuter temat qëndrojnë krah për krah; ajo që klikohet zgjerohet,
    të tjerat ngushtohen. Në telefon panelet renditen njëri nën tjetrin. */
-export default function Program() {
+export default function Program({ program = defaultProgram as readonly ProgramItem[] }: { program?: readonly ProgramItem[] }) {
   /* Në kompjuter një temë është gjithnjë e hapur (e para si fillim).
      Në telefon të gjitha nisin të mbyllura dhe tema e hapur mund të mbyllet. */
   const [picked, setPicked] = useState<number | null>(null);

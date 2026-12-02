@@ -1,6 +1,7 @@
 import "server-only";
 import crypto from "node:crypto";
-import { beforeAfter as defaultCases, contact as defaultContact, gallery as defaultGallery, news as defaultNews } from "@/content/site";
+import { cache } from "react";
+import { about as defaultAbout, beforeAfter as defaultCases, contact as defaultContact, gallery as defaultGallery, news as defaultNews, profile as defaultProfile, program as defaultProgram, values as defaultValues } from "@/content/site";
 import { knowledge as defaultKnowledge, type KnowledgeItem } from "@/content/knowledge";
 import { db, MEDIA_BUCKET, supabaseConfigured } from "@/lib/supabase";
 
@@ -16,6 +17,12 @@ export type GalleryItem = { id: string; src: string; cap: string };
 export type NewsItem = { id: string; cat: string; t: string; d: string; date: string; img: string; link: string; sample?: boolean };
 export type CaseItem = { id: string; t: string; reported: string; solved: string; before: string; after: string; sample?: boolean };
 export type KbItem = KnowledgeItem & { id: string };
+export type ValueItem = { icon: string; title: string; text: string };
+export type ProgramItem = { icon: string; t: string; short: string; s: string; tags: string[] };
+export type AboutContent = { title: string; accent: string; intro: string; timeline: { y: string; k: string; t: string; s: string }[] };
+export type ProfileRow = { y: string; t: string; s: string; d: string; now?: boolean };
+export type ProfileContent = { intro: string; stats: { v: string; k: string }[]; work: ProfileRow[]; edu: ProfileRow[] };
+const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 
 const id = () => crypto.randomBytes(6).toString("hex");
 const withIds = <T extends object>(list: T[]) => list.map((x, i) => ({ id: `d${i}`, ...x })); // id të qëndrueshme për vlerat fillestare
@@ -26,18 +33,26 @@ const DEFAULTS = {
   news: (): NewsItem[] => withIds(defaultNews),
   cases: (): CaseItem[] => defaultCases.map((c, i) => ({ id: `d${i}`, t: c.t, reported: c.reported ?? "", solved: c.solved ?? "", before: c.before, after: c.after, sample: c.sample })),
   knowledge: (): KbItem[] => withIds(defaultKnowledge),
+  values: (): ValueItem[] => clone(defaultValues) as unknown as ValueItem[],
+  program: (): ProgramItem[] => clone(defaultProgram) as unknown as ProgramItem[],
+  about: (): AboutContent => clone({ title: defaultAbout.title, accent: defaultAbout.accent, intro: defaultAbout.intro, timeline: defaultAbout.timeline }),
+  profile: (): ProfileContent => clone({ intro: defaultProfile.intro, stats: defaultProfile.stats, work: defaultProfile.work, edu: defaultProfile.edu }),
 };
 type Store = { [K in keyof typeof DEFAULTS]: ReturnType<(typeof DEFAULTS)[K]> };
 export type ContentKey = keyof Store;
 
-export async function readContent<K extends ContentKey>(key: K): Promise<Store[K]> {
+/** Lexon një çelës; cache() bën që thirrjet e njëjta brenda një kërkese të shkojnë vetëm një herë te Supabase. */
+export const readContent = cache(async function readContent<K extends ContentKey>(key: K): Promise<Store[K]> {
   if (supabaseConfigured()) {
     const { data, error } = await db().from("content").select("value").eq("key", key).maybeSingle();
     if (error) console.error(`content ${key}:`, error.message);
     else if (data) return data.value as Store[K];
   }
   return DEFAULTS[key]() as Store[K];
-}
+}) as <K extends ContentKey>(key: K) => Promise<Store[K]>;
+
+/** Vlera fillestare nga content/site.ts (për butonin "Rikthe tekstin fillestar"). */
+export const defaultContent = <K extends ContentKey>(key: K): Store[K] => DEFAULTS[key]() as Store[K];
 
 export async function writeContent<K extends ContentKey>(key: K, value: Store[K]) {
   const { error } = await db().from("content").upsert({ key, value, updated_at: new Date().toISOString() });

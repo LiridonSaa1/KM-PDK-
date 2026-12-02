@@ -6,6 +6,7 @@ import { isAdminAuthorization } from "@/lib/basic-auth";
 import { deleteImage, newId, readContent, saveImage, writeContent } from "@/lib/content-store";
 import { setSubmissionStatus, type ReportStatusValue } from "@/lib/store";
 import { norm } from "@/lib/answers";
+import { isSectionKey, sanitize } from "./schemas";
 
 /* =====================================================================
    VEPRIMET E PANELIT ADMIN
@@ -199,4 +200,21 @@ export async function saveContact(fd: FormData) {
       tiktok: url("tiktok"),
     });
   });
+}
+
+/* ---------- Seksionet me tekst: Për mua, Vlerat, Profili, Programi ---------- */
+export type SaveResult = { ok: boolean; msg: string };
+
+/** Ruhet nga redaktori në shfletues pa rifreskuar faqen; skema e pastron vlerën. */
+export async function saveSection(key: string, json: string): Promise<SaveResult> {
+  await requireAdmin();
+  if (!isSectionKey(key)) return { ok: false, msg: "Seksion i panjohur." };
+  try {
+    const value = sanitize(key, JSON.parse(json));
+    await writeContent(key, value as never);
+    revalidatePath("/");
+    return { ok: true, msg: "U ruajt. Ndryshimet duken menjëherë në faqe." };
+  } catch (e) {
+    return { ok: false, msg: e instanceof SyntaxError ? "Të dhëna të pavlefshme." : e instanceof Error ? e.message : "Ndodhi një gabim." };
+  }
 }

@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
-import { values } from "@/content/site";
+import { values as defaultValues } from "@/content/site";
+
+type ValueItem = { icon: string; title: string; text: string };
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ICONS } from "@/lib/icons";
 
@@ -11,7 +13,7 @@ const STEP = 4200; // ms për çdo kartë në rotacionin automatik
 /* ---------------- Vlerat ----------------
    Seksion i çelët (pa brez të dytë blu). Sfondi blu "rrëshqet" nga karta në kartë
    automatikisht; me mi sipër ndalet dhe ndjek kartën ku jeni. */
-export default function Values() {
+export default function Values({ items: values = defaultValues as unknown as ValueItem[] }: { items?: ValueItem[] }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.35 });
@@ -86,7 +88,7 @@ export default function Values() {
           </motion.p>
         </div>
 
-        <MobileCarousel />
+        <MobileCarousel values={values} />
 
         <div
           ref={ref}
@@ -173,7 +175,7 @@ export default function Values() {
 }
 
 /* ---------------- Mobile: karusel me rrëshqitje dhe shigjeta ---------------- */
-function MobileCarousel() {
+function MobileCarousel({ values }: { values: ValueItem[] }) {
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const last = values.length - 1;

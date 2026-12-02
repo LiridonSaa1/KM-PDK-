@@ -1,15 +1,15 @@
-import { ProfileTabs } from "./ProfileTabs";
+import { ProfileTabs, type ProfileData } from "./ProfileTabs";
 import { engagement, engagementIntro } from "@/content/site";
 import { Reveal, SectionHead } from "./ui";
 
 /* ---------------- Profili profesional ---------------- */
-export function Profile() {
+export function Profile({ profile }: { profile?: ProfileData }) {
   return (
     <section id="profili" className="bg-white py-24 md:py-32">
       <div className="container-x">
         <SectionHead n="02" eyebrow="Profili profesional" title="Arsim, përvojë dhe" accent="shërbim institucional." />
         <Reveal>
-          <ProfileTabs />
+          <ProfileTabs profile={profile} />
         </Reveal>
       </div>
     </section>

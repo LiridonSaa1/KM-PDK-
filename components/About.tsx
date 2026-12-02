@@ -3,14 +3,16 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
-import { about, media, person } from "@/content/site";
+import { about as defaultAbout, media, person } from "@/content/site";
+
+type AboutData = { title: string; accent: string; intro: string; timeline: { y: string; k: string; t: string; s: string }[] };
 import { PhotoSlot, Reveal } from "./ui";
 
 /** Sa milisekonda qëndron çdo hap para se të kalojë te tjetri */
 const AUTO_MS = 5000;
 
 /* ---------------- Për mua: rrugëtimi në vite ---------------- */
-export default function About() {
+export default function About({ about = defaultAbout as AboutData }: { about?: AboutData }) {
   const steps = about.timeline;
   const n = steps.length;
   const [i, setI] = useState(0);

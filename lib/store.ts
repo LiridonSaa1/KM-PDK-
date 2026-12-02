@@ -44,6 +44,16 @@ export async function readEntries(type: FormType): Promise<Entry[]> {
   }));
 }
 
+/** Vetëm numri i rreshtave (pa i shkarkuar), për përmbledhjen e panelit. */
+export async function countEntries(type: FormType, status?: ReportStatusValue): Promise<number> {
+  if (!supabaseConfigured()) return 0;
+  let q = db().from("submissions").select("id", { count: "exact", head: true }).eq("type", type);
+  if (status) q = q.eq("status", status);
+  const { count, error } = await q;
+  if (error) { console.error(`count ${type}:`, error.message); return 0; }
+  return count ?? 0;
+}
+
 export async function setSubmissionStatus(id: string, status: ReportStatusValue, note: string) {
   const { error } = await db().from("submissions").update({ status, note, updated_at: new Date().toISOString() }).eq("id", id).eq("type", "problem");
   if (error) throw new Error(`submissions update: ${error.message}`);

@@ -240,7 +240,7 @@ export const events = [
 
 export const poll = {
   question: "Cili është prioriteti nr. 1 për Kosovën?",
-  options: ["Rrugët dhe infrastruktura", "Rinija", "Shëndetësia", "Uji dhe kanalizimi", "Bujqësia", "Arsimi"],
+  options: ["Rrugët dhe infrastruktura", "Rinia", "Shëndetësia", "Uji dhe kanalizimi", "Bujqësia", "Arsimi"],
 };
 
 export const gallery = [
