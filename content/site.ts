@@ -13,6 +13,7 @@ export const sections = {
   program: true,
   achievements: false, // "Çka kam bërë në Kuvend" – e fshehur
   report: true,
+  security: true, // "Siguria publike" – kërkesat e FSK-së, Policisë, zjarrfikësve
   events: false, // kalendari "Ku jam këtë javë" – i fshehur
   poll: false, // sondazhi "Cili është prioriteti nr. 1" – i fshehur
   gallery: true,
@@ -60,6 +61,7 @@ export const nav = [
   { href: "#per-mua", label: "Për mua" },
   { href: "#programi", label: "Programi im" },
   { href: "#raporto", label: "Raporto" },
+  { href: "#siguria", label: "Siguria" },
   { href: "#lajmet", label: "Lajmet" },
   { href: "#kontakti", label: "Kontakti" },
 ];
@@ -203,6 +205,21 @@ export const reportCategories = [
   { v: "Diaspora", icon: "globe", s: "Dokumentet, pronat, investimet, shërbimet konsullore dhe çështjet e mërgimtarëve" },
   { v: "Tjetër", icon: "plus", s: "" },
 ] as const;
+
+/** Seksioni "Siguria publike": kush mund të shkruajë dhe për çka. */
+export const security = {
+  services: [
+    { v: "FSK", s: "Ushtarë dhe oficerë", icon: "shield" },
+    { v: "Policia", s: "Zyrtarë policorë", icon: "siren" },
+    { v: "Zjarrfikës", s: "Zjarrfikës dhe emergjenca", icon: "flame" },
+    { v: "Familjar", s: "Familjarë të pjesëtarëve", icon: "users" },
+    { v: "Tjetër", s: "Shërbime të tjera sigurie", icon: "plus" },
+  ],
+  types: [
+    "Kushtet e punës", "Pagat dhe kompensimet", "Gradimi dhe karriera", "Pajisjet dhe uniformat",
+    "Trajnimet", "Sigurimi shëndetësor", "Pensioni", "Ankesë", "Propozim", "Tjetër",
+  ],
+};
 
 /** "Si funksionon" te seksioni i raportimit. replyTime p.sh. "3 ditë pune"; bosh = nuk shfaqet afati. */
 export const reportInfo = { replyTime: "" };

@@ -10,7 +10,7 @@
 -- Formularët e qytetarëve: raportimet, mesazhet, vullnetarët
 create table if not exists public.submissions (
   id          uuid primary key default gen_random_uuid(),
-  type        text not null check (type in ('problem', 'contact', 'volunteer')),
+  type        text not null check (type in ('problem', 'contact', 'volunteer', 'security')),
   data        jsonb not null default '{}'::jsonb,   -- fushat e formularit
   photo       text,                                 -- shtegu te bucket-i privat "uploads"
   status      text not null default 'i ri' check (status in ('i ri', 'në shqyrtim', 'zgjidhur', 'refuzuar')),
@@ -52,3 +52,7 @@ on conflict (id) do update set public = excluded.public, file_size_limit = exclu
 -- Vetëm serveri (service_role) i përdor; anon/authenticated s'kanë qasje.
 grant usage on schema public to service_role;
 grant select, insert, update, delete on public.submissions, public.content, public.poll_votes to service_role;
+
+-- Seksioni "Siguria publike" (lloji 'security'). Për bazë që ekziston tashmë:
+alter table public.submissions drop constraint if exists submissions_type_check;
+alter table public.submissions add constraint submissions_type_check check (type in ('problem', 'contact', 'volunteer', 'security'));

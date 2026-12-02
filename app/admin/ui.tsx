@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 const NAV = [
   { href: "/admin", label: "Përmbledhje" },
   { href: "/admin/raportet", label: "Zëri i qytetarëve" },
+  { href: "/admin/siguria", label: "Siguria publike" },
   { href: "/admin/terreni", label: "Në terren" },
   { href: "/admin/pyet", label: "Pyet" },
   { href: "/admin/lajmet", label: "Lajmet" },

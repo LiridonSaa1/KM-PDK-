@@ -76,7 +76,7 @@ export default function AskMe() {
     <section id="pyet" className="bg-brand-800 py-24 text-white md:py-32">
       <div className="container-x">
         <div className="grid items-start gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
-          <SectionHead dark n="07" eyebrow="Pyet" title="Pyetni për" accent={`${person.firstName}n.`} lead="Asistenti përgjigjet për biografinë, arsimin, punën dhe deklaratat e saj publike, duke treguar burimin dhe datën. Nuk është vetë deputetja." />
+          <SectionHead dark n="08" eyebrow="Pyet" title="Pyetni për" accent={`${person.firstName}n.`} lead="Asistenti përgjigjet për biografinë, arsimin, punën dhe deklaratat e saj publike, duke treguar burimin dhe datën. Nuk është vetë deputetja." />
 
           <Reveal
             delay={0.1}

@@ -170,6 +170,46 @@ export function contactAdmin(d: Data, ref: string, site: string, date?: string, 
   };
 }
 
+/* ---------- 2b. Siguria publike: njoftim për ekipin ---------- */
+
+export function securityAdmin(d: Data, ref: string, site: string, date?: string, o: AdminMailOpts = {}): Mail {
+  const saved = o.saved !== false;
+  const wa = waNumber(d.telefoni);
+  const first = (d.emri || "").split(/s+/)[0];
+  const body =
+    section("Kërkesa", quote(d.kerkesa || "")) +
+    section("Dërguesi", rows([
+      ["Shërbimi", esc(d.sherbimi)],
+      ["Lloji", esc(d.lloji)],
+      ["Emri", esc(d.emri) || `<span style="color:${C.mute};font-weight:400">Pa emër</span>`],
+      ["Telefoni", d.telefoni ? link(telHref(d.telefoni), d.telefoni) : undefined],
+      ["Komuna", esc(d.komuna)],
+      ["Njësia / stacioni", esc(d.njesia)],
+    ]) + buttons([
+      ...(d.telefoni ? [button(telHref(d.telefoni), "Thirr", "primary")] : []),
+      ...(wa ? [button(`https://wa.me/${wa}?text=${encodeURIComponent(`Përshëndetje${first ? " " + first : ""}, ju shkruajmë për kërkesën #${ref}.`)}`, "WhatsApp", "wa")] : []),
+      ...(site && saved ? [button(`${site}/admin/siguria`, "Hap te paneli", "ghost")] : []),
+    ]));
+  return {
+    subject: `Siguria publike · ${d.sherbimi || "Kërkesë"} · ${d.lloji || ""} · #${ref}`,
+    html: layout({
+      preheader: (d.kerkesa || "").slice(0, 110),
+      eyebrow: "Siguria publike · Kërkesë e re",
+      title: `${esc(d.lloji || "Kërkesë")}${d.sherbimi ? ` · ${esc(d.sherbimi)}` : ""}`,
+      meta: `#${ref} · ${when(date)}`,
+      body,
+      footer: `Kërkesa është konfidenciale: mos e përcillni pa pëlqimin e dërguesit. ${saved ? "Është ruajtur edhe te paneli admin." : "Ky email është e vetmja kopje (paneli admin nuk është aktiv)."}`,
+    }),
+    text: plain([
+      `SIGURIA PUBLIKE · KËRKESË E RE #${ref}`, when(date), BR,
+      `Shërbimi: ${d.sherbimi}`, `Lloji: ${d.lloji}`, BR,
+      "Kërkesa:", d.kerkesa, BR,
+      `Emri: ${d.emri || "Pa emër"}`, `Telefoni: ${d.telefoni}`, d.komuna && `Komuna: ${d.komuna}`, d.njesia && `Njësia / stacioni: ${d.njesia}`,
+      site && saved && BR, site && saved && `Paneli: ${site}/admin/siguria`,
+    ]),
+  };
+}
+
 /* ---------- 3. Kontakti: konfirmim për qytetarin ---------- */
 
 export function contactReply(d: Data, ref: string, site: string, contact: MailContact): Mail {

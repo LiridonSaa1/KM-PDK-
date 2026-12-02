@@ -121,7 +121,7 @@ export function Gallery({ items = gallery }: { items?: GalleryItem[] }) {
     <section id="terreni" className="bg-white py-24 md:py-32">
       <div className="container-x">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <SectionHead n="06" eyebrow="Në terren" title="Me njerëzit," accent="çdo ditë." lead="Takime, vizita dhe ditë të hapura, nga fshatrat e Kaçanikut deri në Kuvend." />
+          <SectionHead n="07" eyebrow="Në terren" title="Me njerëzit," accent="çdo ditë." lead="Takime, vizita dhe ditë të hapura, nga fshatrat e Kaçanikut deri në Kuvend." />
           {fb && <div className="mb-16 hidden md:block">{fb}</div>}
         </div>
         <Reveal className="grid grid-flow-dense auto-rows-[160px] grid-cols-2 gap-2.5 md:auto-rows-[200px] md:grid-cols-4 md:gap-4">
@@ -216,7 +216,7 @@ export function News({ items = news }: { items?: NewsItem[] }) {
   return (
     <section id="lajmet" className="bg-paper py-24 md:py-32">
       <div className="container-x">
-        <SectionHead n="08" eyebrow="Lajmet" title="Lajme dhe" accent="aktivitete." />
+        <SectionHead n="09" eyebrow="Lajmet" title="Lajme dhe" accent="aktivitete." />
 
         <div className="-mt-4 mb-8 flex items-center justify-between gap-4 md:-mt-8">
           {cats.length > 1 ? (

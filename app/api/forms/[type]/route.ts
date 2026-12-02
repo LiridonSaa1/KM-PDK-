@@ -15,7 +15,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ type: string }
   const cfg = FORMS[type as FormType];
   // Pa Supabase: Kontakti dhe "Raporto" dërgohen vetëm me email (Brevo); vullnetarët kanë nevojë për Supabase
   const useDb = supabaseConfigured();
-  const emailOnly = !useDb && (type === "contact" || type === "problem") && brevoCanNotify();
+  const emailOnly = !useDb && (type === "contact" || type === "problem" || type === "security") && brevoCanNotify();
   if (!useDb && !emailOnly) return err("Formulari nuk është aktiv ende. Na shkruani në WhatsApp ose email.", 503);
 
   if (rateLimited(clientIp(req.headers) + type, 8, 15 * 60e3))
@@ -28,7 +28,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ type: string }
   const data: Record<string, string> = {};
   for (const f of cfg.fields) {
     const all = fd.getAll(f).filter((v): v is string => typeof v === "string");
-    data[f] = all.join(", ").trim().slice(0, f === "pershkrimi" || f === "mesazhi" ? 4000 : 200);
+    data[f] = all.join(", ").trim().slice(0, f === "pershkrimi" || f === "mesazhi" || f === "kerkesa" ? 4000 : 200);
   }
   if (cfg.required.some((f) => !data[f])) return err("Ju lutem plotësoni fushat e detyrueshme.");
   if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return err("Email-i nuk është i saktë.");

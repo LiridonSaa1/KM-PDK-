@@ -3,7 +3,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CheckCircle2, Loader2, Lock } from "lucide-react";
 
-export function useSubmit(type: "problem" | "volunteer" | "contact") {
+export function useSubmit(type: "problem" | "volunteer" | "contact" | "security") {
   const [state, setState] = useState<"idle" | "sending" | "ok" | "error">("idle");
   const [error, setError] = useState("");
   const [ref, setRef] = useState("");

@@ -1,11 +1,11 @@
 import "server-only";
 import type { Entry, FormType } from "@/lib/store";
 import { readContent } from "@/lib/content-store";
-import { contactAdmin, contactReply, problemAdmin, type Mail } from "@/lib/email-templates";
+import { contactAdmin, contactReply, problemAdmin, securityAdmin, type Mail } from "@/lib/email-templates";
 
 /*
  * Integrimi me Brevo (ish-Sendinblue), përmes API-së REST, pa paketa shtesë.
- * Emailet dërgohen vetëm për "Zëri i qytetarëve" (problem) dhe "Kontakti" (contact).
+ * Emailet dërgohen për "Zëri i qytetarëve" (problem), "Siguria publike" (security) dhe "Kontakti" (contact).
  * Pamja e emaileve është te lib/email-templates.ts.
  *  - BREVO_API_KEY       çelësi API (Brevo → SMTP & API → API Keys)
  *  - BREVO_SENDER_EMAIL  dërguesi, duhet të jetë i verifikuar në Brevo (Senders & IP)
@@ -49,7 +49,7 @@ async function notifyTeam(type: FormType, entry: Entry, ref: string, attachment?
   const to = env("BREVO_NOTIFY_EMAIL").split(",").map((e) => e.trim()).filter(Boolean);
   if (!to.length || !env("BREVO_SENDER_EMAIL")) return;
   const o = { saved, photoAttached: Boolean(attachment) };
-  const mail = type === "problem" ? problemAdmin(entry, ref, site(), entry.date, o) : contactAdmin(entry, ref, site(), entry.date, o);
+  const mail = type === "problem" ? problemAdmin(entry, ref, site(), entry.date, o) : type === "security" ? securityAdmin(entry, ref, site(), entry.date, o) : contactAdmin(entry, ref, site(), entry.date, o);
   const replyTo = entry.email ? { email: entry.email, name: entry.emri || undefined } : undefined;
   await send(to.map((email) => ({ email })), mail, ["formular", type], replyTo, attachment);
 }
@@ -79,7 +79,7 @@ async function syncContact(entry: Entry) {
 /** Thirret pasi formulari pranohet. Zakonisht nuk hedh gabime (dështimi i Brevo nuk prish dërgimin).
     strict: true = kur s'ka Supabase, emaili te ekipi është e vetmja kopje, ndaj gabimi i tij hidhet. */
 export async function brevoAfterSubmit(type: FormType, entry: Entry, ref: string, opts: { strict?: boolean; attachment?: Attachment } = {}) {
-  if (!brevoEnabled() || (type !== "problem" && type !== "contact")) return;
+  if (!brevoEnabled() || (type !== "problem" && type !== "contact" && type !== "security")) return;
   const saved = !opts.strict; // strict = pa Supabase, pra formulari nuk ruhet te paneli
   const [team, ...rest] = await Promise.allSettled([notifyTeam(type, entry, ref, opts.attachment, saved), confirmToSender(type, entry, ref), syncContact(entry)]);
   for (const r of [team, ...rest]) if (r.status === "rejected") console.error("[brevo]", r.reason);

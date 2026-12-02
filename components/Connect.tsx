@@ -16,7 +16,7 @@ export function Volunteer() {
       <div aria-hidden className="grid-lines absolute inset-0 opacity-50" />
       <div className="container-x relative grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
         <div>
-          <SectionHead dark n="08" eyebrow="Bëhu vullnetar" title="Kosova ndryshon" accent="me ty." lead="Je i ri apo e re dhe do të kontribuosh? Bashkohu ekipit në terren, në rrjete sociale ose në organizim." />
+          <SectionHead dark n="10" eyebrow="Bëhu vullnetar" title="Kosova ndryshon" accent="me ty." lead="Je i ri apo e re dhe do të kontribuosh? Bashkohu ekipit në terren, në rrjete sociale ose në organizim." />
           <Reveal className="-mt-4 grid gap-3 sm:grid-cols-2">
             {["Takime derë më derë", "Foto, video dhe rrjete sociale", "Organizim eventesh", "Vëzhgues në ditën e zgjedhjeve"].map((t) => (
               <div key={t} className="flex items-center gap-3 rounded-2xl bg-white/10 p-4 backdrop-blur"><span className="grid h-7 w-7 place-items-center rounded-full bg-sky text-navy"><Check className="h-4 w-4" /></span><span className="text-sm font-medium">{t}</span></div>
@@ -86,7 +86,7 @@ export function Contact() {
   return (
     <section id="kontakti" className="bg-paper py-24 md:py-32">
       <div className="container-x">
-        <SectionHead n="09" eyebrow="Kontakti" title="Na" accent="kontaktoni." lead="Zyra ime është e hapur për çdo qytetar. Shkruani, telefononi ose ejani." />
+        <SectionHead n="10" eyebrow="Kontakti" title="Na" accent="kontaktoni." lead="Zyra ime është e hapur për çdo qytetar. Shkruani, telefononi ose ejani." />
         <div className="mx-auto max-w-3xl">
           <Reveal>
             <form noValidate onSubmit={(e) => submit(e)} className="relative space-y-5 rounded-[2rem] border border-line bg-white p-7 shadow-[0_40px_80px_-50px_rgba(10,34,56,0.5)] md:p-9">

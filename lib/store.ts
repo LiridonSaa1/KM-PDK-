@@ -12,6 +12,7 @@ import { db, supabaseConfigured, UPLOADS_BUCKET } from "@/lib/supabase";
 export const FORMS = {
   problem: { label: "Problemet nga terreni", fields: ["kategoria", "komuna", "fshati", "vendndodhja", "pershkrimi", "emri", "telefoni"], required: ["kategoria", "komuna", "pershkrimi", "telefoni"] },
   volunteer: { label: "Vullnetarët", fields: ["emri", "telefoni", "komuna", "ndihma"], required: ["emri", "telefoni", "komuna"] },
+  security: { label: "Siguria publike", fields: ["sherbimi", "lloji", "emri", "telefoni", "komuna", "njesia", "kerkesa"], required: ["sherbimi", "lloji", "telefoni", "kerkesa"] },
   contact: { label: "Mesazhet", fields: ["emri", "email", "telefoni", "profesioni", "komuna", "fshati", "mesazhi", "njoftime"], required: ["emri", "email", "mesazhi"] },
 } as const;
 export type FormType = keyof typeof FORMS;

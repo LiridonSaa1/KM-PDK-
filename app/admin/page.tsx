@@ -11,6 +11,7 @@ export default async function Admin() {
   const reports = (await readEntries("problem"));
   const fresh = reports.filter((r) => (r.status || "i ri") === "i ri").length;
   const messages = (await readEntries("contact"));
+  const security = (await readEntries("security").catch(() => []));
   const volunteers = (await readEntries("volunteer"));
   const photos = (await readContent("gallery")).filter((g) => g.src).length;
   const news = (await readContent("news")).filter((n) => !n.sample).length;
@@ -18,6 +19,7 @@ export default async function Admin() {
 
   const tiles = [
     { href: "/admin/raportet", title: "Zëri i qytetarëve", big: fresh, small: `raporte të reja · ${reports.length} gjithsej`, hot: fresh > 0 },
+    { href: "/admin/siguria", title: "Siguria publike", big: security.length, small: "kërkesa nga FSK, Policia, zjarrfikësit" },
     { href: "/admin/kontakti", title: "Kontakti", big: messages.length, small: "mesazhe nga formulari" },
     { href: "/admin/terreni", title: "Në terren", big: photos, small: "foto në galeri" },
     { href: "/admin/lajmet", title: "Lajmet", big: news, small: "lajme të publikuara" },

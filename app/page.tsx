@@ -8,6 +8,7 @@ import About from "@/components/About";
 import Program from "@/components/Program";
 import Achievements from "@/components/Achievements";
 import Report from "@/components/Report";
+import Security from "@/components/Security";
 import AskMe from "@/components/AskMe";
 import { EventsPoll, Gallery, News } from "@/components/Community";
 import { Contact, Floating, Footer, Quote, Volunteer } from "@/components/Connect";
@@ -29,6 +30,7 @@ export default async function Home() {
         {s.program && <Program />}
         {s.achievements && <Achievements />}
         {s.report && <Report cases={(await readContent("cases"))} />}
+        {s.security && <Security />}
         <EventsPoll />
         {s.gallery && <Gallery items={(await readContent("gallery"))} />}
         {s.ask && <AskMe />}
