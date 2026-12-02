@@ -101,7 +101,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
                   <img src={c.before} alt="Para" className="h-16 w-24 rounded-lg object-cover" />
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={c.after} alt="Pas" className="h-16 w-24 rounded-lg object-cover" />
-                  <div className="min-w-0 flex-1"><b className="block">{c.t}</b><span className="text-sm text-mute">{c.reported || "—"} → {c.solved || "—"}</span></div>
+                  <div className="min-w-[12rem] flex-1"><b className="block">{c.t}</b><span className="text-sm text-mute">{c.reported || "—"} → {c.solved || "—"}</span></div>
                   <form action={deleteCase}><input type="hidden" name="id" value={c.id} /><ConfirmButton message={`Ta fshij rastin "${c.t}"?`} className={btnGhost}>Fshi</ConfirmButton></form>
                 </div>
                 <details className="mt-3">

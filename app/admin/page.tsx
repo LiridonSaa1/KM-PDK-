@@ -31,7 +31,7 @@ export default async function Admin() {
 
   return (
     <Shell title="Përmbledhje" intro="Çka ka të re dhe ku të shkoni. Ndryshimet që ruani këtu shfaqen menjëherë në faqe." wide>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {inbox.map((t) => (
           <Link key={t.href} href={t.href} className={`group rounded-2xl border bg-white p-6 transition hover:shadow-[0_20px_40px_-24px_rgba(10,34,56,0.35)] ${t.hot ? "border-brand-800" : "border-line"}`}>
             <span className="text-sm font-semibold text-mute">{t.title}</span>
@@ -42,7 +42,7 @@ export default async function Admin() {
       </div>
 
       <h2 className="pt-2 font-display text-lg font-bold text-ink">Përmbajtja e faqes</h2>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         {content.map((t) => (
           <Link key={t.href} href={t.href} className="group rounded-2xl border border-line bg-white p-5 transition hover:border-brand-800/40">
             <b className="block text-ink">{t.title}</b>

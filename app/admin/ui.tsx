@@ -6,7 +6,7 @@ export { btnCls, btnGhost, inputCls } from "./styles";
 /** Titulli, hyrja dhe mesazhi i faqes. `active` mbetet për përputhje me faqet ekzistuese. */
 export function Shell({ title, intro, flash, children, wide }: { active?: string; title: string; intro?: string; flash?: { ok?: string; err?: string }; children: ReactNode; wide?: boolean }) {
   return (
-    <main className={`mx-auto w-full space-y-6 px-4 py-8 md:px-8 ${wide ? "max-w-6xl" : "max-w-5xl"}`}>
+    <main className="w-full space-y-6 px-4 py-6 sm:px-6 md:py-8 lg:px-8 xl:px-10">
       <div>
         <h1 className="font-display text-2xl font-extrabold text-brand-800">{title}</h1>
         {intro && <p className="mt-1 max-w-3xl text-sm text-mute">{intro}</p>}

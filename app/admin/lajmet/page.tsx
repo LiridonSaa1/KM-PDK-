@@ -48,12 +48,12 @@ export default async function News({ searchParams }: { searchParams: Promise<Fla
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={n.img} alt="" className="h-16 w-24 rounded-lg object-cover" />
                   ) : <span className="grid h-16 w-24 place-items-center rounded-lg bg-sky-50 text-xs text-mute">pa foto</span>}
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-[12rem] flex-1">
                     <span className="text-xs font-bold uppercase tracking-wider text-brand-700">{n.cat} · {n.date}{n.sample && <span className="ml-2 rounded bg-[#fdf1e7] px-1.5 py-0.5 text-[#9a4708]">SHEMBULL</span>}</span>
                     <b className="block">{n.t}</b>
                     <span className="line-clamp-2 text-sm text-mute">{n.d}</span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
                     <form action={moveNews}><input type="hidden" name="id" value={n.id} /><input type="hidden" name="dir" value="up" /><button disabled={i === 0} aria-label="Lëviz lart" className={`${btnGhost} disabled:opacity-40`}>↑</button></form>
                     <form action={moveNews}><input type="hidden" name="id" value={n.id} /><input type="hidden" name="dir" value="down" /><button disabled={i === news.length - 1} aria-label="Lëviz poshtë" className={`${btnGhost} disabled:opacity-40`}>↓</button></form>
                     <form action={deleteNews}><input type="hidden" name="id" value={n.id} /><ConfirmButton message={`Ta fshij lajmin "${n.t}"?`} className={btnGhost}>Fshi</ConfirmButton></form>
