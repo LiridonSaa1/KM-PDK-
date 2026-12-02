@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { readEntries } from "@/lib/store";
+import { defaultContent, readContent } from "@/lib/content-store";
+import SectionEditor from "../SectionEditor";
 import { waNumber } from "@/lib/email-templates";
 import { Card, Shell } from "../ui";
 
@@ -9,7 +11,8 @@ export const metadata: Metadata = { title: "Siguria publike · Paneli", robots: 
 const fmt = (iso: string) => new Date(iso).toLocaleString("sq-AL", { timeZone: "Europe/Belgrade", dateStyle: "medium", timeStyle: "short" });
 
 export default async function SecurityAdmin() {
-  const requests = (await readEntries("security")).reverse();
+  const [entries, content] = await Promise.all([readEntries("security"), readContent("security")]);
+  const requests = entries.reverse();
 
   return (
     <Shell active="/admin/siguria" title="Siguria publike" intro="Kërkesat nga pjesëtarët e FSK-së, Policisë, zjarrfikësit dhe familjarët e tyre. Janë konfidenciale: mos i përcillni pa pëlqimin e dërguesit.">
@@ -42,6 +45,12 @@ export default async function SecurityAdmin() {
           </ul>
         )}
       </Card>
+
+      <div className="flex flex-wrap items-baseline justify-between gap-2 pt-4">
+        <h2 className="font-display text-xl font-bold text-navy">Teksti i seksionit</h2>
+        <a href="/#siguria" target="_blank" rel="noopener" className="text-sm font-semibold text-brand-700 hover:underline">Shiko seksionin në faqe →</a>
+      </div>
+      <SectionEditor section="security" initial={content} defaults={defaultContent("security")} />
     </Shell>
   );
 }

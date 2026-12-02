@@ -208,6 +208,14 @@ export const reportCategories = [
 
 /** Seksioni "Siguria publike": kush mund të shkruajë dhe për çka. */
 export const security = {
+  title: "Për ata që",
+  accent: "na ruajnë.",
+  lead: "Pjesëtarë të FSK-së, Policisë, zjarrfikës dhe familjarët tuaj: më shkruani për kushtet e punës, pagat, karrierën apo çdo shqetësim tjetër. Çdo kërkesë e çoj te institucioni përgjegjës.",
+  promises: [
+    { icon: "lock", t: "Konfidenciale", s: "Kërkesën e lexoj vetë me ekipin tim. Nuk u jepet eprorëve as palëve të treta pa pëlqimin tuaj." },
+    { icon: "eyeoff", t: "Emri nuk është i detyrueshëm", s: "Mjafton një numër telefoni që t'ju kthej përgjigje." },
+    { icon: "phone", t: "Përgjigje në telefon", s: "Ju kontaktoj sapo ta kem shqyrtuar kërkesën." },
+  ],
   services: [
     { v: "FSK", s: "Ushtarë dhe oficerë", icon: "shield" },
     { v: "Policia", s: "Zyrtarë policorë", icon: "siren" },

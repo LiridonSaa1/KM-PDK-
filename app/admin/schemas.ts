@@ -21,7 +21,7 @@ export type SectionDef = {
   anchor: string;
 };
 
-export const ICON_NAMES = ["heart", "trend", "scale", "users", "shield", "landmark", "briefcase", "road", "health", "sprout", "school", "globe", "droplet", "bulb", "plus"] as const;
+export const ICON_NAMES = ["heart", "trend", "scale", "users", "shield", "landmark", "briefcase", "road", "health", "sprout", "school", "globe", "droplet", "bulb", "plus", "siren", "flame", "lock", "eyeoff", "phone"] as const;
 
 const ROW: FieldDef[] = [
   { k: "y", label: "Viti / etiketa", type: "text", max: 20, hint: "p.sh. 2014, Sot, Në përfundim" },
@@ -99,6 +99,36 @@ export const SECTIONS = {
         { k: "short", label: "Emri i shkurtër", type: "text", max: 20, required: true, hint: "Një fjalë, p.sh. Ekonomia" },
         { k: "s", label: "Përshkrimi", type: "textarea", max: 600, rows: 3 },
         { k: "tags", label: "Çka përfshin", type: "tags", hint: "Ndani me presje: Shkollat, Universitetet, …" },
+      ],
+    },
+  },
+  security: {
+    title: "Siguria publike",
+    intro: "Teksti i seksionit, premtimet, shërbimet që zgjidhen dhe llojet e kërkesave.",
+    anchor: "#siguria",
+    root: {
+      type: "object",
+      fields: [
+        { k: "title", label: "Titulli", type: "text", max: 120, required: true },
+        { k: "accent", label: "Vazhdimi i titullit (me ngjyrë)", type: "text", max: 120 },
+        { k: "lead", label: "Hyrja", type: "textarea", max: 600, rows: 3 },
+        {
+          k: "promises", label: "Premtimet", type: "list", titleKey: "t", add: "Shto premtim", max: 6,
+          item: [
+            { k: "icon", label: "Ikona", type: "icon" },
+            { k: "t", label: "Titulli", type: "text", max: 80, required: true },
+            { k: "s", label: "Teksti", type: "textarea", max: 300, rows: 2 },
+          ],
+        },
+        {
+          k: "services", label: "Ku shërbeni? (zgjedhjet)", type: "list", titleKey: "v", add: "Shto shërbim", max: 8,
+          item: [
+            { k: "icon", label: "Ikona", type: "icon" },
+            { k: "v", label: "Emri", type: "text", max: 40, required: true },
+            { k: "s", label: "Përshkrimi i shkurtër", type: "text", max: 80 },
+          ],
+        },
+        { k: "types", label: "Llojet e kërkesave", type: "tags", hint: "Ndani me presje: Kushtet e punës, Pagat, …" },
       ],
     },
   },

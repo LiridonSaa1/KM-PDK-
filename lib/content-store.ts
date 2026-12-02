@@ -1,7 +1,7 @@
 import "server-only";
 import crypto from "node:crypto";
 import { cache } from "react";
-import { about as defaultAbout, beforeAfter as defaultCases, contact as defaultContact, gallery as defaultGallery, news as defaultNews, profile as defaultProfile, program as defaultProgram, values as defaultValues } from "@/content/site";
+import { about as defaultAbout, beforeAfter as defaultCases, contact as defaultContact, gallery as defaultGallery, news as defaultNews, profile as defaultProfile, program as defaultProgram, security as defaultSecurity, values as defaultValues } from "@/content/site";
 import { knowledge as defaultKnowledge, type KnowledgeItem } from "@/content/knowledge";
 import { db, MEDIA_BUCKET, supabaseConfigured } from "@/lib/supabase";
 
@@ -22,6 +22,7 @@ export type ProgramItem = { icon: string; t: string; short: string; s: string; t
 export type AboutContent = { title: string; accent: string; intro: string; timeline: { y: string; k: string; t: string; s: string }[] };
 export type ProfileRow = { y: string; t: string; s: string; d: string; now?: boolean };
 export type ProfileContent = { intro: string; stats: { v: string; k: string }[]; work: ProfileRow[]; edu: ProfileRow[] };
+export type SecurityContent = { title: string; accent: string; lead: string; promises: { icon: string; t: string; s: string }[]; services: { icon: string; v: string; s: string }[]; types: string[] };
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 
 const id = () => crypto.randomBytes(6).toString("hex");
@@ -36,6 +37,7 @@ const DEFAULTS = {
   values: (): ValueItem[] => clone(defaultValues) as unknown as ValueItem[],
   program: (): ProgramItem[] => clone(defaultProgram) as unknown as ProgramItem[],
   about: (): AboutContent => clone({ title: defaultAbout.title, accent: defaultAbout.accent, intro: defaultAbout.intro, timeline: defaultAbout.timeline }),
+  security: (): SecurityContent => clone(defaultSecurity),
   profile: (): ProfileContent => clone({ intro: defaultProfile.intro, stats: defaultProfile.stats, work: defaultProfile.work, edu: defaultProfile.edu }),
 };
 type Store = { [K in keyof typeof DEFAULTS]: ReturnType<(typeof DEFAULTS)[K]> };

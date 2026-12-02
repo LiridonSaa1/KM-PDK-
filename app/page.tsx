@@ -30,7 +30,7 @@ export default async function Home() {
         {s.program && <Program program={(await readContent("program"))} />}
         {s.achievements && <Achievements />}
         {s.report && <Report cases={(await readContent("cases"))} />}
-        {s.security && <Security />}
+        {s.security && <Security data={await readContent("security")} />}
         <EventsPoll />
         {s.gallery && <Gallery items={(await readContent("gallery"))} />}
         {s.ask && <AskMe />}
