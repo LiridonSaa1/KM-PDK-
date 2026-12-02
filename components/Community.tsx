@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Camera, Check, Clock, MapPin, Maximize2, X } from "lucide-react";
+import { ArrowUpRight, Camera, Check, ChevronLeft, ChevronRight, Clock, MapPin, Maximize2, X } from "lucide-react";
 import { events, gallery, news, poll, sections } from "@/content/site";
 import { useContact } from "./ContactContext";
 import { PhotoSlot, Reveal, Sample, SectionHead } from "./ui";
@@ -178,49 +178,84 @@ export function Gallery({ items = gallery }: { items?: GalleryItem[] }) {
 
 /* ---------------- Lajmet ---------------- */
 type NewsItem = { cat: string; t: string; d: string; date: string; img: string; link: string; sample?: boolean };
+/* Karta të njëjta në një slider: rrëshqitje me gisht në telefon, shigjeta në kompjuter,
+   dhe kategori sipër kur lajmet kanë më shumë se një kategori. */
 export function News({ items = news }: { items?: NewsItem[] }) {
-  const [first, ...rest] = items;
+  const cats = useMemo(() => Array.from(new Set(items.map((n) => n.cat).filter(Boolean))), [items]);
+  const [cat, setCat] = useState<string | null>(null);
+  const list = cat ? items.filter((n) => n.cat === cat) : items;
+  const track = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState({ start: true, end: true });
+
+  const measure = useCallback(() => {
+    const el = track.current;
+    if (!el) return;
+    setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 });
+  }, []);
+
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    el.scrollTo({ left: 0 });
+    measure();
+    el.addEventListener("scroll", measure, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => { el.removeEventListener("scroll", measure); window.removeEventListener("resize", measure); };
+  }, [measure, cat, items]);
+
+  const go = (dir: 1 | -1) => {
+    const el = track.current;
+    const card = el?.firstElementChild as HTMLElement | null;
+    if (!el) return;
+    el.scrollBy({ left: dir * (card ? card.offsetWidth + 24 : el.clientWidth), behavior: "smooth" });
+  };
+
+  const arrow = "grid h-12 w-12 place-items-center rounded-full border border-line bg-white text-navy transition hover:border-brand hover:text-brand-700 disabled:pointer-events-none disabled:opacity-35";
+  const scrollable = !(edge.start && edge.end);
+
   return (
-    <section id="lajmet" className="bg-white py-24 md:py-32">
+    <section id="lajmet" className="bg-paper py-24 md:py-32">
       <div className="container-x">
         <SectionHead n="08" eyebrow="Lajmet" title="Lajme dhe" accent="aktivitete." />
-        {/* Telefon: lajmi kryesor si kartë e madhe + listë kompakte me foto të vogël.
-            sm e lart: kartat si më parë. */}
-        <div className={`grid sm:gap-5 ${rest.length ? "lg:grid-cols-2" : ""}`}>
-          {first && (
-            <Reveal className="mb-6 sm:mb-0 lg:row-span-2">
-              {/* Foto lart e pambuluar, teksti poshtë në sfond të errët: titulli s'bie më mbi fytyra */}
-              <a href={first.link} className={`group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-navy-900 text-white sm:rounded-[2rem] ${rest.length ? "" : "lg:flex-row"}`}>
-                <Sample on={first.sample} />
-                <div className={`relative aspect-[16/10] w-full shrink-0 overflow-hidden lg:aspect-auto lg:min-h-[300px] ${rest.length ? "lg:flex-1" : "lg:min-h-[420px] lg:w-[55%]"}`}>
-                  {first.img ? <Image src={first.img} alt={first.t} fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover object-[50%_25%] transition duration-700 group-hover:scale-105" /> : <PhotoSlot dark label="Foto e lajmit" />}
-                  <div className={`absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-navy-900 to-transparent ${rest.length ? "" : "lg:hidden"}`} />
-                  <span className="absolute left-5 top-5 rounded-md bg-sky px-2.5 py-1 font-display text-[0.62rem] font-extrabold uppercase tracking-[0.16em] text-navy sm:left-6 sm:top-6">{first.cat}</span>
-                </div>
-                <div className={`relative px-6 pb-7 pt-2 sm:px-8 sm:pb-8 ${rest.length ? "" : "lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:p-12"}`}>
-                  <span className="font-display text-[0.7rem] font-bold uppercase tracking-[0.16em] text-sky">{first.date}</span>
-                  <h3 className="mt-2 font-display text-[1.45rem] font-extrabold leading-[1.2] md:text-[1.75rem]">{first.t}</h3>
-                  <p className="mt-3 line-clamp-3 max-w-xl leading-relaxed text-white/75">{first.d}</p>
-                  <span className="mt-5 inline-flex items-center gap-2 font-display text-[0.72rem] font-bold uppercase tracking-[0.14em] text-sky">Lexo më shumë <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
-                </div>
-              </a>
-            </Reveal>
+
+        <div className="-mt-4 mb-8 flex items-center justify-between gap-4 md:-mt-8">
+          {cats.length > 1 ? (
+            <div className="-mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Kategoritë e lajmeve">
+              {[null, ...cats].map((c) => {
+                const on = cat === c;
+                return (
+                  <button key={c ?? "all"} type="button" aria-pressed={on} onClick={() => setCat(c)}
+                    className={`min-h-11 shrink-0 rounded-full px-5 font-display text-[0.8rem] font-bold transition ${on ? "bg-navy text-white" : "border border-line bg-white text-navy hover:border-brand"}`}>
+                    {c ?? "Të gjitha"}
+                  </button>
+                );
+              })}
+            </div>
+          ) : <span />}
+          {scrollable && (
+            <div className="flex shrink-0 gap-2">
+              <button type="button" aria-label="Lajmi i mëparshëm" onClick={() => go(-1)} disabled={edge.start} className={arrow}><ChevronLeft className="h-5 w-5" /></button>
+              <button type="button" aria-label="Lajmi tjetër" onClick={() => go(1)} disabled={edge.end} className={arrow}><ChevronRight className="h-5 w-5" /></button>
+            </div>
           )}
-          {rest.map((n, i) => (
-            <Reveal key={n.t} delay={0.08 * (i + 1)}>
-              <a href={n.link} className={`group relative flex h-full gap-4 border-t border-line py-4 transition sm:grid sm:grid-cols-[200px_1fr] sm:gap-0 sm:overflow-hidden sm:rounded-[2rem] sm:border sm:bg-paper sm:py-0 sm:hover:border-transparent sm:hover:shadow-[0_30px_60px_-30px_rgba(10,34,56,0.35)] ${i === rest.length - 1 ? "border-b" : ""}`}>
-                <Sample on={n.sample} />
-                <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-[18px] sm:h-auto sm:w-auto sm:rounded-none">
-                  {n.img ? <Image src={n.img} alt={n.t} fill sizes="(max-width:640px) 96px, 200px" className="object-cover transition duration-700 group-hover:scale-105" /> : <PhotoSlot label="Foto" className="p-2 sm:p-4" />}
-                </div>
-                <div className="flex min-w-0 flex-col sm:p-6">
-                  <span className={`block font-display text-[0.64rem] font-extrabold uppercase tracking-[0.16em] text-brand-700 ${n.sample ? "pr-28" : ""}`}>{n.cat} · <span className="text-mute">{n.date}</span></span>
-                  <h3 className="mt-1.5 font-display text-base font-bold leading-snug sm:mt-2 sm:text-lg">{n.t}</h3>
-                  <p className="mt-1.5 line-clamp-2 text-[0.84rem] leading-relaxed text-mute sm:mt-2 sm:line-clamp-none sm:text-sm sm:leading-normal">{n.d}</p>
-                  <span className="mt-auto hidden items-center gap-1.5 pt-4 font-display text-[0.7rem] font-bold uppercase tracking-[0.14em] text-brand-700 sm:inline-flex">Lexo më shumë <ArrowUpRight className="h-4 w-4" /></span>
-                </div>
-              </a>
-            </Reveal>
+        </div>
+
+        <div ref={track} className="-mx-1 flex snap-x snap-mandatory gap-6 overflow-x-auto px-1 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {list.map((n) => (
+            <a key={n.t} href={n.link}
+              className="group relative flex w-[86%] shrink-0 snap-start flex-col overflow-hidden rounded-[1.5rem] border border-line bg-white transition hover:border-transparent hover:shadow-[0_30px_60px_-30px_rgba(10,34,56,0.35)] sm:w-[calc((100%-24px)/2)] lg:w-[calc((100%-48px)/3)]">
+              <Sample on={n.sample} />
+              <div className="relative aspect-[16/10] w-full overflow-hidden">
+                {n.img ? <Image src={n.img} alt={n.t} fill sizes="(max-width:640px) 86vw, (max-width:1024px) 50vw, 33vw" className="object-cover object-[50%_25%] transition duration-700 group-hover:scale-105" /> : <PhotoSlot label="Foto e lajmit" />}
+                {n.cat && <span className="absolute left-4 top-4 rounded-md bg-sky px-2.5 py-1 font-display text-[0.62rem] font-extrabold uppercase tracking-[0.16em] text-navy">{n.cat}</span>}
+              </div>
+              <div className="flex flex-1 flex-col p-6">
+                <span className="font-display text-[0.72rem] font-bold tracking-[0.12em] text-mute">{n.date}</span>
+                <h3 className="mt-2 line-clamp-3 font-display text-lg font-extrabold leading-snug text-navy">{n.t}</h3>
+                <p className="mt-2 line-clamp-3 text-[0.94rem] leading-relaxed text-mute">{n.d}</p>
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-5 font-display text-[0.72rem] font-extrabold uppercase tracking-[0.14em] text-brand-700">Lexo më shumë <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
+              </div>
+            </a>
           ))}
         </div>
       </div>
