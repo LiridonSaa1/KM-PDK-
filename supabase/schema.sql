@@ -47,3 +47,8 @@ values
   ('media',   'media',   true,  10485760, array['image/jpeg', 'image/png', 'image/webp', 'image/avif']),
   ('uploads', 'uploads', false, 10485760, array['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'])
 on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+-- Projektet e reja të Supabase nuk u japin leje automatike tabelave.
+-- Vetëm serveri (service_role) i përdor; anon/authenticated s'kanë qasje.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.submissions, public.content, public.poll_votes to service_role;
