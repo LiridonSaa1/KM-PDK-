@@ -16,7 +16,7 @@ export default async function SecurityAdmin() {
 
   return (
     <Shell active="/admin/siguria" title="Siguria publike" intro="Kërkesat nga pjesëtarët e FSK-së, Policisë, zjarrfikësit dhe familjarët e tyre. Janë konfidenciale: mos i përcillni pa pëlqimin e dërguesit.">
-      <Card title={`Kërkesat · ${requests.length}`} aside={<a href="/admin/export/security" className="text-sm font-semibold text-brand-700 hover:underline">Shkarko CSV</a>}>
+      <Card title={`Kërkesat · ${requests.length}`} aside={<span className="flex flex-wrap gap-4"><a href="/admin/email/security" target="_blank" rel="noopener" className="text-sm font-semibold text-brand-700 hover:underline">Si duket emaili</a><a href="/admin/export/security" className="text-sm font-semibold text-brand-700 hover:underline">Shkarko CSV</a></span>}>
         {requests.length === 0 ? (
           <p className="text-sm text-mute">Ende asnjë kërkesë.</p>
         ) : (

@@ -9,7 +9,8 @@ import { contactAdmin, contactReply, problemAdmin, securityAdmin, type Mail } fr
  * Pamja e emaileve është te lib/email-templates.ts.
  *  - BREVO_API_KEY       çelësi API (Brevo → SMTP & API → API Keys)
  *  - BREVO_SENDER_EMAIL  dërguesi, duhet të jetë i verifikuar në Brevo (Senders & IP)
- *  - BREVO_NOTIFY_EMAIL  ku vijnë njoftimet për çdo formular të ri (mund të jenë disa, të ndara me presje)
+ *  - Njoftimet për çdo formular të ri shkojnë te Email-i i Kontaktit (paneli → Kontakti).
+ *  - BREVO_NOTIFY_EMAIL  (rezervë) përdoret vetëm kur Email-i te paneli është bosh; mund të jenë disa, me presje
  *  - BREVO_LIST_ID       (opsionale) lista ku shtohen ata që pranojnë njoftime
  *  - BREVO_AUTOREPLY     (opsionale) "true" që dërguesi i Kontaktit të marrë email konfirmimi
  * Pa BREVO_API_KEY gjithçka anashkalohet dhe faqja punon si më parë.
@@ -43,10 +44,19 @@ async function send(to: { email: string; name?: string }[], mail: Mail, tags: st
   });
 }
 
-export const brevoCanNotify = () => brevoEnabled() && Boolean(env("BREVO_SENDER_EMAIL") && env("BREVO_NOTIFY_EMAIL"));
+// Email-i i Kontaktit ka gjithnjë vlerë fillestare (content/site.ts), ndaj mjafton çelësi dhe dërguesi
+export const brevoCanNotify = () => brevoEnabled() && Boolean(env("BREVO_SENDER_EMAIL"));
+
+const splitEmails = (v = "") => v.split(",").map((e) => e.trim()).filter((e) => /^[^s@]+@[^s@]+.[^s@]+$/.test(e));
+/** Ku vijnë njoftimet: Email-i i Kontaktit nga paneli; nëse është bosh, BREVO_NOTIFY_EMAIL. */
+export async function notifyRecipients() {
+  const contact = await readContent("contact").catch(() => null);
+  const fromPanel = splitEmails(contact?.email);
+  return fromPanel.length ? fromPanel : splitEmails(env("BREVO_NOTIFY_EMAIL"));
+}
 
 async function notifyTeam(type: FormType, entry: Entry, ref: string, attachment?: Attachment, saved = true) {
-  const to = env("BREVO_NOTIFY_EMAIL").split(",").map((e) => e.trim()).filter(Boolean);
+  const to = await notifyRecipients();
   if (!to.length || !env("BREVO_SENDER_EMAIL")) return;
   const o = { saved, photoAttached: Boolean(attachment) };
   const mail = type === "problem" ? problemAdmin(entry, ref, site(), entry.date, o) : type === "security" ? securityAdmin(entry, ref, site(), entry.date, o) : contactAdmin(entry, ref, site(), entry.date, o);

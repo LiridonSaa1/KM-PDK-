@@ -42,7 +42,7 @@ export default async function ContactAdmin({ searchParams }: { searchParams: Pro
       <Card title="Të dhënat e kontaktit në faqe">
         <form action={saveContact} className="grid gap-3 md:grid-cols-2">
           <Field label="Telefoni (si shfaqet)"><input name="phone" defaultValue={c.phone} placeholder="+383 45 876 590" className={inputCls} /></Field>
-          <Field label="Email"><input name="email" type="email" defaultValue={c.email} className={inputCls} /></Field>
+          <Field label="Email" hint="Shfaqet në faqe dhe këtu vijnë njoftimet e formularëve: Kontakti, Zëri i qytetarëve, Siguria publike."><input name="email" type="email" defaultValue={c.email} className={inputCls} /></Field>
           <Field label="WhatsApp" hint="Vetëm numra, me prefiksin 383"><input name="whatsapp" defaultValue={c.whatsapp} placeholder="38345876590" className={inputCls} /></Field>
           <Field label="Viber" hint="Vetëm numra, me prefiksin 383"><input name="viber" defaultValue={c.viber} placeholder="38345876590" className={inputCls} /></Field>
           <Field label="Ditë e hapur"><input name="hours" defaultValue={c.hours} className={inputCls} /></Field>

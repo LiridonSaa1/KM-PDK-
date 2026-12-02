@@ -1,5 +1,5 @@
 /*
- * Emailet që dërgohen kur plotësohen formularët "Zëri i qytetarëve" dhe "Kontakti".
+ * Emailet që dërgohen kur plotësohen formularët "Zëri i qytetarëve", "Siguria publike" dhe "Kontakti".
  * HTML me tabela dhe stile inline, që shfaqet njësoj në Gmail, Outlook dhe telefon.
  * Pa varësi: brevo.ts i jep të dhënat, këtu vetëm ndërtohet pamja.
  */
@@ -176,33 +176,42 @@ export function securityAdmin(d: Data, ref: string, site: string, date?: string,
   const saved = o.saved !== false;
   const wa = waNumber(d.telefoni);
   const first = (d.emri || "").split(/s+/)[0];
-  const body =
-    section("Kërkesa", quote(d.kerkesa || "")) +
-    section("Dërguesi", rows([
-      ["Shërbimi", esc(d.sherbimi)],
-      ["Lloji", esc(d.lloji)],
-      ["Emri", esc(d.emri) || `<span style="color:${C.mute};font-weight:400">Pa emër</span>`],
-      ["Telefoni", d.telefoni ? link(telHref(d.telefoni), d.telefoni) : undefined],
-      ["Komuna", esc(d.komuna)],
-      ["Njësia / stacioni", esc(d.njesia)],
-    ]) + buttons([
+  const muted = (t: string) => `<span style="color:${C.mute};font-weight:400">${t}</span>`;
+
+  // Shiriti "Konfidenciale"
+  const banner = `<tr><td style="padding:0 32px 22px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff8e6;border:1px solid #f3dfa8;border-radius:12px"><tr><td style="padding:12px 16px;font:400 13px/1.5 ${BODY};color:#6b4e00"><b style="font:800 11px ${FONT};letter-spacing:.16em;text-transform:uppercase;color:#8a6400">Konfidenciale</b><br>Mos e përcillni te eprorët, institucionet apo palë të treta pa pëlqimin e dërguesit.</td></tr></table></td></tr>`;
+
+  // Dy kutitë: Shërbimi dhe Lloji
+  const tile = (k: string, v: string, accent: boolean) => `<td width="50%" valign="top" style="padding:0 ${accent ? "6px" : "0"} 0 ${accent ? "0" : "6px"}"><div style="background:${accent ? C.brand800 : C.sky50};border-radius:14px;padding:14px 16px"><div style="font:700 10px ${FONT};letter-spacing:.18em;text-transform:uppercase;color:${accent ? C.sky : C.mute}">${k}</div><div style="margin-top:6px;font:800 17px/1.3 ${FONT};color:${accent ? "#ffffff" : C.navy}">${v}</div></div></td>`;
+  const tiles = `<tr><td style="padding:0 32px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${tile("Ku shërben", esc(d.sherbimi || "—"), true)}${tile("Për çka", esc(d.lloji || "—"), false)}</tr></table></td></tr>`;
+
+  // Karta e kontaktit me numrin e madh
+  const place = [d.komuna, d.njesia].filter(Boolean).map((x) => esc(x)).join(" · ");
+  const contactCard = `<div style="border:1px solid ${C.line};border-radius:16px;padding:18px 20px">
+    <div style="font:700 16px ${FONT};color:${C.ink}">${esc(d.emri) || muted("Pa emër")}</div>
+    ${d.telefoni ? `<div style="margin-top:6px"><a href="${esc(telHref(d.telefoni))}" style="font:800 24px ${FONT};letter-spacing:.02em;color:${C.brand800};text-decoration:none">${esc(d.telefoni)}</a></div>` : ""}
+    ${place ? `<div style="margin-top:6px;font:400 13px ${BODY};color:${C.mute}">${place}</div>` : ""}
+    ${buttons([
       ...(d.telefoni ? [button(telHref(d.telefoni), "Thirr", "primary")] : []),
       ...(wa ? [button(`https://wa.me/${wa}?text=${encodeURIComponent(`Përshëndetje${first ? " " + first : ""}, ju shkruajmë për kërkesën #${ref}.`)}`, "WhatsApp", "wa")] : []),
       ...(site && saved ? [button(`${site}/admin/siguria`, "Hap te paneli", "ghost")] : []),
-    ]));
+    ])}
+  </div>`;
+
+  const body = banner + tiles + section("Kërkesa", quote(d.kerkesa || "")) + section("Kthejini përgjigje", contactCard);
   return {
-    subject: `Siguria publike · ${d.sherbimi || "Kërkesë"} · ${d.lloji || ""} · #${ref}`,
+    subject: `Siguria publike · ${d.sherbimi || "Kërkesë"}${d.lloji ? ` · ${d.lloji}` : ""} · #${ref}`,
     html: layout({
-      preheader: (d.kerkesa || "").slice(0, 110),
+      preheader: `${d.sherbimi || ""} · ${d.lloji || ""}: ${(d.kerkesa || "").slice(0, 90)}`,
       eyebrow: "Siguria publike · Kërkesë e re",
-      title: `${esc(d.lloji || "Kërkesë")}${d.sherbimi ? ` · ${esc(d.sherbimi)}` : ""}`,
+      title: esc(d.lloji || "Kërkesë e re"),
       meta: `#${ref} · ${when(date)}`,
       body,
-      footer: `Kërkesa është konfidenciale: mos e përcillni pa pëlqimin e dërguesit. ${saved ? "Është ruajtur edhe te paneli admin." : "Ky email është e vetmja kopje (paneli admin nuk është aktiv)."}`,
+      footer: `Ky email u dërgua nga formulari “Siguria publike” në faqe. ${saved ? "Kërkesa është ruajtur edhe te paneli admin." : "Ky email është e vetmja kopje (paneli admin nuk është aktiv)."}`,
     }),
     text: plain([
-      `SIGURIA PUBLIKE · KËRKESË E RE #${ref}`, when(date), BR,
-      `Shërbimi: ${d.sherbimi}`, `Lloji: ${d.lloji}`, BR,
+      `SIGURIA PUBLIKE · KËRKESË E RE #${ref}`, when(date), "KONFIDENCIALE: mos e përcillni pa pëlqimin e dërguesit.", BR,
+      `Ku shërben: ${d.sherbimi}`, `Për çka: ${d.lloji}`, BR,
       "Kërkesa:", d.kerkesa, BR,
       `Emri: ${d.emri || "Pa emër"}`, `Telefoni: ${d.telefoni}`, d.komuna && `Komuna: ${d.komuna}`, d.njesia && `Njësia / stacioni: ${d.njesia}`,
       site && saved && BR, site && saved && `Paneli: ${site}/admin/siguria`,
