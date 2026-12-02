@@ -186,18 +186,22 @@ export function News({ items = news }: { items?: NewsItem[] }) {
         <SectionHead n="08" eyebrow="Lajmet" title="Lajme dhe" accent="aktivitete." />
         {/* Telefon: lajmi kryesor si kartë e madhe + listë kompakte me foto të vogël.
             sm e lart: kartat si më parë. */}
-        <div className="grid sm:gap-5 lg:grid-cols-2">
+        <div className={`grid sm:gap-5 ${rest.length ? "lg:grid-cols-2" : ""}`}>
           {first && (
             <Reveal className="mb-6 sm:mb-0 lg:row-span-2">
-              <a href={first.link} className="group relative flex h-full min-h-[420px] flex-col justify-end overflow-hidden rounded-[1.75rem] p-6 text-white sm:rounded-[2rem] sm:p-8">
+              {/* Foto lart e pambuluar, teksti poshtë në sfond të errët: titulli s'bie më mbi fytyra */}
+              <a href={first.link} className={`group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-navy-900 text-white sm:rounded-[2rem] ${rest.length ? "" : "lg:flex-row"}`}>
                 <Sample on={first.sample} />
-                {first.img ? <Image src={first.img} alt={first.t} fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover transition duration-700 group-hover:scale-105" /> : <PhotoSlot dark label="Foto e lajmit" className="items-start" />}
-                <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/40 to-transparent" />
-                <div className="relative">
-                  <span className="rounded-md bg-sky px-2.5 py-1 font-display text-[0.62rem] font-extrabold uppercase tracking-[0.16em] text-navy">{first.cat}</span>
-                  <h3 className="mt-4 font-display text-2xl font-extrabold leading-tight md:text-3xl">{first.t}</h3>
-                  <p className="mt-3 max-w-lg text-white/70">{first.d}</p>
-                  <span className="mt-5 inline-flex items-center gap-2 font-display text-[0.72rem] font-bold uppercase tracking-[0.14em] text-sky">{first.date} · Lexo më shumë <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
+                <div className={`relative aspect-[16/10] w-full shrink-0 overflow-hidden lg:aspect-auto lg:min-h-[300px] ${rest.length ? "lg:flex-1" : "lg:min-h-[420px] lg:w-[55%]"}`}>
+                  {first.img ? <Image src={first.img} alt={first.t} fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover object-[50%_25%] transition duration-700 group-hover:scale-105" /> : <PhotoSlot dark label="Foto e lajmit" />}
+                  <div className={`absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-navy-900 to-transparent ${rest.length ? "" : "lg:hidden"}`} />
+                  <span className="absolute left-5 top-5 rounded-md bg-sky px-2.5 py-1 font-display text-[0.62rem] font-extrabold uppercase tracking-[0.16em] text-navy sm:left-6 sm:top-6">{first.cat}</span>
+                </div>
+                <div className={`relative px-6 pb-7 pt-2 sm:px-8 sm:pb-8 ${rest.length ? "" : "lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:p-12"}`}>
+                  <span className="font-display text-[0.7rem] font-bold uppercase tracking-[0.16em] text-sky">{first.date}</span>
+                  <h3 className="mt-2 font-display text-[1.45rem] font-extrabold leading-[1.2] md:text-[1.75rem]">{first.t}</h3>
+                  <p className="mt-3 line-clamp-3 max-w-xl leading-relaxed text-white/75">{first.d}</p>
+                  <span className="mt-5 inline-flex items-center gap-2 font-display text-[0.72rem] font-bold uppercase tracking-[0.14em] text-sky">Lexo më shumë <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" /></span>
                 </div>
               </a>
             </Reveal>
