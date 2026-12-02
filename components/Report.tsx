@@ -138,7 +138,7 @@ function Wizard() {
         {/* Hapi 1 */}
         <div data-step="0" hidden={step !== 0}>
           <h3 className="mb-5 font-display text-2xl font-extrabold">Çfarë problemi ka?</h3>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3">
             {reportCategories.map((c) => {
               const Icon = ICONS[c.icon];
               const on = cat === c.v;
@@ -147,6 +147,7 @@ function Wizard() {
                   <input type="radio" name="kategoria" value={c.v} required checked={on} onChange={() => pickCategory(c.v)} className="sr-only" />
                   <Icon className="h-7 w-7" strokeWidth={1.7} />
                   <b className="font-display text-sm">{c.v}</b>
+                  {c.s && <span className="-mt-1.5 text-xs text-mute">{c.s}</span>}
                 </label>
               );
             })}

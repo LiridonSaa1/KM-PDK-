@@ -192,8 +192,8 @@ export const municipalities = [
 ];
 
 export const reportCategories = [
-  { v: "Rrugë", icon: "road" }, { v: "Ujë", icon: "droplet" }, { v: "Ndriçim", icon: "bulb" },
-  { v: "Shkolla", icon: "school" }, { v: "Shëndetësi", icon: "health" }, { v: "Tjetër", icon: "plus" },
+  { v: "Infrastrukturë", icon: "road", s: "Rrugë, ujë, ndriçim" },
+  { v: "Shkolla", icon: "school", s: "" }, { v: "Shëndetësi", icon: "health", s: "" }, { v: "Tjetër", icon: "plus", s: "" },
 ] as const;
 
 /** "Si funksionon" te seksioni i raportimit. replyTime p.sh. "3 ditë pune"; bosh = nuk shfaqet afati. */
